@@ -17,8 +17,11 @@ How to add an entry:
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-11-02
+
 ### Added
 
 - Initial project setup. (@techo-anant)
 
-[Unreleased]: https://github.com/techo-anant/unstable-version/commits/main
+[Unreleased]: https://github.com/techo-anant/unstable-version/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/techo-anant/unstable-version/releases/tag/v0.1.0
