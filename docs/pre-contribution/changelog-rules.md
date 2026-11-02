@@ -45,7 +45,8 @@ Don't invent new headings ("Updates", "Misc"). Omit empty categories.
 - **MAJOR** (`2.0.0`): breaking change; teammates' code or users must adapt.
 - **MINOR** (`1.3.0`): new feature, backward compatible.
 - **PATCH** (`1.2.4`): bug fix only.
-- Start at `0.1.0` during development; go to `1.0.0` at the first real/final submission.
+- Start at `0.1.0` during development; go to `1.0.0` at the final submission.
+  Before `1.0.0`, breaking changes bump MINOR. See the milestone plan in [knowledge.md](../reference/knowledge.md).
 
 ## 7. Breaking changes
 

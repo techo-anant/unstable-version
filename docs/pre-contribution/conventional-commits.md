@@ -37,7 +37,8 @@ Rules for the summary line:
 | `chore`    | Other maintenance that doesn't touch src or tests  | hidden             | none         |
 | `revert`   | Reverts an earlier commit                          | depends            | depends      |
 
-Any type with `!` or a `BREAKING CHANGE:` footer → **MAJOR** bump.
+Any type with `!` or a `BREAKING CHANGE:` footer → **MAJOR** bump (**MINOR** while we're below `1.0.0`;
+see [knowledge.md](../reference/knowledge.md)).
 
 ## Examples
 
@@ -127,6 +128,6 @@ Failed a check? See [knowledge.md](../reference/knowledge.md), Part 2, for how t
 ```
 feat:      new feature            → MINOR
 fix:       bug fix                → PATCH
-feat!:     breaking change        → MAJOR
+feat!:     breaking change        → MAJOR (MINOR before 1.0.0)
 docs/style/refactor/test/build/ci/chore → no release
 ```
