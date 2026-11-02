@@ -1,0 +1,48 @@
+{
+  // ---------------------------------------------------------------
+  // Python: Ruff formats and fixes on save (same rules as pre-commit)
+  // ---------------------------------------------------------------
+  "[python]": {
+    "editor.defaultFormatter": "charliermarsh.ruff",
+    "editor.formatOnSave": true,
+    "editor.codeActionsOnSave": {
+      "source.fixAll.ruff": "explicit",
+      "source.organizeImports.ruff": "explicit"
+    }
+  },
+  "editor.rulers": [88],
+
+  // ---------------------------------------------------------------
+  // Jupyter notebooks
+  // ---------------------------------------------------------------
+  "notebook.formatOnSave.enabled": true,
+  "notebook.codeActionsOnSave": {
+    "notebook.source.fixAll": "explicit",
+    "notebook.source.organizeImports": "explicit"
+  },
+  // Run notebooks from the project root, so paths like data/raw/... resolve the same everywhere.
+  "jupyter.notebookFileRoot": "${workspaceFolder}",
+
+  // ---------------------------------------------------------------
+  // Tests
+  // ---------------------------------------------------------------
+  "python.testing.pytestEnabled": true,
+  "python.testing.unittestEnabled": false,
+
+  // ---------------------------------------------------------------
+  // Files: match the pre-commit hygiene hooks
+  // ---------------------------------------------------------------
+  "files.eol": "\n",
+  "files.insertFinalNewline": true,
+  "files.trimTrailingWhitespace": true,
+  "[markdown]": {
+    // Two trailing spaces are a line break in Markdown.
+    "files.trimTrailingWhitespace": false
+  },
+  "files.exclude": {
+    "**/__pycache__": true,
+    "**/.pytest_cache": true,
+    "**/.ruff_cache": true,
+    "**/.ipynb_checkpoints": true
+  }
+}

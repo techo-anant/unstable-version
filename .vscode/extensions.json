@@ -1,0 +1,20 @@
+{
+  // VS Code shows a "Install recommended extensions" prompt when the project is opened.
+  "recommendations": [
+    "ms-python.python",
+    "ms-python.vscode-pylance",
+    "ms-python.debugpy",
+    "ms-toolsai.jupyter",
+    "charliermarsh.ruff",
+    "tamasfe.even-better-toml"
+  ],
+  // Not needed here, or they conflict with Ruff (which replaces Black, isort, Flake8, Pylint).
+  "unwantedRecommendations": [
+    "ms-dotnettools.dotnet-interactive-vscode",
+    "ms-python.black-formatter",
+    "ms-python.isort",
+    "ms-python.flake8",
+    "ms-python.pylint",
+    "ms-python.autopep8"
+  ]
+}

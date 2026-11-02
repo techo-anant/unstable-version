@@ -1,0 +1,79 @@
+# pre-commit hooks. One-time setup per clone:
+#   uv sync
+#   uv run pre-commit install
+#
+# When hooks run:
+#   git commit -> pre-commit stage: auto-fixes formatting, lint, notebooks
+#              -> commit-msg stage: checks the commit message
+#   git push   -> pre-push stage:   final gate, checks every commit message
+#                                   being pushed + lint/format (check only)
+#
+# Run everything manually:       pre-commit run --all-files
+# Run the push checks manually:  pre-commit run --hook-stage pre-push --all-files
+
+default_install_hook_types: [pre-commit, commit-msg, pre-push]
+default_stages: [pre-commit]
+
+repos:
+  # General file hygiene
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: trailing-whitespace
+        args: [--markdown-linebreak-ext=md]
+      - id: end-of-file-fixer
+      - id: mixed-line-ending
+        args: [--fix=lf]
+      - id: check-yaml
+      - id: check-toml
+      - id: check-merge-conflict
+      - id: check-case-conflict
+      - id: check-added-large-files
+        args: [--maxkb=1000]
+      - id: detect-private-key
+      - id: debug-statements
+
+  # Keep uv.lock in sync with pyproject.toml
+  - repo: https://github.com/astral-sh/uv-pre-commit
+    rev: 0.13.6
+    hooks:
+      - id: uv-lock
+
+  # Remove outputs from Jupyter notebooks before they are committed
+  - repo: https://github.com/kynan/nbstripout
+    rev: 0.9.1
+    hooks:
+      - id: nbstripout
+
+  # Ruff: lint + format (Python files and notebooks)
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.3
+    hooks:
+      # On commit: fix what can be fixed automatically
+      - id: ruff-check
+        args: [--fix]
+      - id: ruff-format
+      # On push: check only, fail if anything is wrong
+      - id: ruff-check
+        name: ruff check (push)
+        stages: [pre-push]
+      - id: ruff-format
+        name: ruff format --check (push)
+        args: [--check]
+        stages: [pre-push]
+
+  # Conventional Commits message check
+  - repo: local
+    hooks:
+      - id: conventional-commit-msg
+        name: conventional commit message
+        entry: python scripts/check_commit_message.py
+        language: python
+        stages: [commit-msg]
+      - id: conventional-commits-push
+        name: conventional commits (all commits being pushed)
+        entry: python scripts/check_commit_message.py
+        language: python
+        stages: [pre-push]
+        pass_filenames: false
+        always_run: true

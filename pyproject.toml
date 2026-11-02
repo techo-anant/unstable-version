@@ -1,0 +1,52 @@
+[project]
+name = "unstable-version"
+version = "0.1.0"
+description = "Track which lines of an old file version match the new version. COMP-3110 course project."
+readme = "README.md"
+requires-python = ">=3.13"
+# Runtime dependencies. Manage with `uv add <pkg>` / `uv remove <pkg>`.
+# Exact versions are recorded in uv.lock.
+dependencies = []
+
+[tool.uv]
+required-version = ">=0.13.6"
+
+# ---------------------------------------------------------------
+# Ruff: formatter + linter
+# ---------------------------------------------------------------
+[tool.ruff]
+line-length = 88
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # pyflakes (unused imports, undefined names)
+    "I",   # import sorting
+    "B",   # bugbear (likely bugs)
+    "UP",  # pyupgrade (modern Python syntax)
+    "SIM", # simplifications
+]
+
+[tool.ruff.lint.per-file-ignores]
+# Notebooks often import mid-file, cell by cell.
+"*.ipynb" = ["E402"]
+
+[tool.ruff.format]
+quote-style = "double"
+docstring-code-format = true
+
+# ---------------------------------------------------------------
+# pytest
+# ---------------------------------------------------------------
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[dependency-groups]
+dev = [
+    "ipykernel>=7.4.0",
+    "nbstripout>=0.9.1",
+    "pre-commit>=4.7.0",
+    "pytest>=9.2.0",
+    "ruff==0.17.3",
+]

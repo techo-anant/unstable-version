@@ -1,0 +1,85 @@
+# Datasets: too large for git. Only the folder's README is committed.
+data/*
+!data/README.md
+
+# ---------------------------------------------------------------
+# Python
+# ---------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Packaging / build output
+build/
+dist/
+*.egg-info/
+*.egg
+.eggs/
+wheels/
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Environment variables / secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Testing, coverage, and type checkers
+.pytest_cache/
+.tox/
+.nox/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+.hypothesis/
+.mypy_cache/
+.pyre/
+.pytype/
+.ruff_cache/
+
+# Logs
+*.log
+
+# ---------------------------------------------------------------
+# Jupyter Notebook
+# ---------------------------------------------------------------
+.ipynb_checkpoints/
+.virtual_documents/
+.jupyter/
+profile_default/
+ipython_config.py
+
+# ---------------------------------------------------------------
+# VS Code
+# Shared team config (settings, recommended extensions, debug,
+# tasks) is kept; everything else is personal.
+# ---------------------------------------------------------------
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+!.vscode/launch.json
+!.vscode/tasks.json
+*.code-workspace
+.history/
+
+# Other editors (in case a teammate doesn't use VS Code)
+.idea/
+*.swp
+
+# ---------------------------------------------------------------
+# OS files (macOS, Windows, Linux)
+# ---------------------------------------------------------------
+.DS_Store
+._*
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+*~
