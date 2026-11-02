@@ -105,7 +105,7 @@ BREAKING CHANGE: clients must call /api/tasks instead of /api/task.
 
 We use [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`.
 
-- **MAJOR**: breaking change (`feat!` / `BREAKING CHANGE`)
+- **MAJOR**: breaking change (`feat!` / `BREAKING CHANGE`). Before `1.0.0`, breaking changes bump MINOR instead.
 - **MINOR**: new feature (`feat`)
 - **PATCH**: bug fix (`fix`)
 

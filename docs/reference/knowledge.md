@@ -40,8 +40,21 @@ Multiple changes in one release? **Use the biggest one.** Three fixes + one feat
 ### Before 1.0.0 (development phase)
 
 - Start the project at **`0.1.0`**.
-- While the major is `0`, the project is "unstable": breaking changes bump MINOR (`0.3.0` → `0.4.0`), everything else bumps PATCH.
-- Release **`1.0.0`** when the project is first "real": e.g. the first official course submission or demo.
+- While the major is `0`, use the same rules as above (`feat` → MINOR, `fix` → PATCH), with one exception:
+  **breaking changes bump MINOR, not MAJOR** (`0.3.0` → `0.4.0`). MAJOR stays `0` until `1.0.0`.
+- Release **`1.0.0`** at the final course submission.
+
+Our milestone plan:
+
+| Version | Milestone                                                      |
+|---------|----------------------------------------------------------------|
+| `0.1.0` | Project setup                                                  |
+| `0.2.0` | Goal 1: line mapping between two versions of a file            |
+| `0.3.0` | Goal 2: new dataset + evaluation on the new and old datasets   |
+| `0.4.0` | Goal 3: telling bug-introducing changes apart from bug fixes   |
+| `1.0.0` | Final submission                                               |
+
+Bug-fix releases in between are PATCH bumps, e.g. `0.2.0` → `0.2.1`.
 
 ### Pre-release versions (optional)
 
