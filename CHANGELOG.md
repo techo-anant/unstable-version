@@ -26,6 +26,7 @@ How to add an entry:
 - Sanitize lines before mapping: collapse whitespace and lowercase. (#5, @dignesh1207)
 - SimHash fingerprints for lines, so similar lines can be found quickly. (#8, @dignesh1207)
 - Four content similarity methods to choose from by name: Levenshtein (default), Damerau-Levenshtein, LCS, and difflib ratio. (#9, @dignesh1207)
+- Cosine context similarity, which compares the lines around a line and can be chosen by name. (#11, @MarkeKy)
 
 ## [0.1.0] - 2026-11-02
 

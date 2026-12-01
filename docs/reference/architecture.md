@@ -4,9 +4,9 @@ How the line-mapping tool is put together, as agreed at the team whiteboard sess
 Photos of the original board are in [images/](images/).
 
 > **Status:** the system (everything except the algorithm) is implemented and tested.
-> In the algorithm (`mapping/`), steps 0–2 and the content half of step 4 are done:
-> `sanitize.py`, `unix_diff.py`, `simhash.py`, and the `CONTENT` methods in `similarity.py`.
-> Still to do: `candidates.py` (step 3), the `CONTEXT` methods, and the `LineMapper` class.
+> In the algorithm (`mapping/`), steps 0–2 and step 4 are done:
+> `sanitize.py`, `unix_diff.py`, `simhash.py`, and the `CONTENT` and `CONTEXT` methods in `similarity.py`.
+> Still to do: `candidates.py` (step 3) and the `LineMapper` class.
 > Until `LineMapper` exists, `lm.py` and `compare.py` stop with `cannot import name 'LineMapper'`.
 
 ---
@@ -118,7 +118,10 @@ Run inside the `LineMapper` class (`mapping/line_mapper.py`), in this order:
 
 - **content_sim**: how similar the line itself is. Methods in `CONTENT`: `levenshtein` (default),
   `damerau_levenshtein`, `lcs`, `difflib`.
-- **context_sim**: how similar the surrounding lines are (default: cosine similarity).
+- **context_sim**: how similar the surrounding lines are. Methods in `CONTEXT`: `cosine` (default,
+  token counts); `n-gram` and `embeddings` are planned. Build a line's context with `context_lines(lines, i)`:
+  up to `CONTEXT_WINDOW` non-blank lines above and below line `i`, not the line itself, from the
+  whole sanitized file. Blank lines are skipped and don't count toward the window.
 
 Each kind can have several methods. `similarity.py` lists them by name in two tables,
 `CONTENT` and `CONTEXT`, and `LineMapper(old, new, content="...", context="...")` picks
