@@ -1,6 +1,13 @@
 # Datasets: too large for git. Only the folder's README is committed.
 data/*
 !data/README.md
+# Keep the empty folder layout (raw/, processed/) but none of their contents.
+!data/raw/
+!data/processed/
+data/raw/*
+data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
 
 # ---------------------------------------------------------------
 # Python

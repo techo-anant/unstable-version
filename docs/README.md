@@ -24,6 +24,7 @@ New to the team? Read them in this order:
 
 | Guide | What it covers |
 |-------|----------------|
+| [architecture.md](reference/architecture.md) | How the line-mapping tool is built: pipeline, algorithm steps, where each piece lives |
 | [knowledge.md](reference/knowledge.md) | Version numbers and releases, fixing commit mistakes (amend, rebase, revert, reflog), multi-line commit messages |
 
 ---

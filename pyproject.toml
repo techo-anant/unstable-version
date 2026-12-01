@@ -8,8 +8,16 @@ requires-python = ">=3.13"
 # Exact versions are recorded in uv.lock.
 dependencies = []
 
+[build-system]
+requires = ["uv_build>=0.13.6,<0.14"]
+build-backend = "uv_build"
+
 [tool.uv]
 required-version = ">=0.13.6"
+
+# The importable package is src/linemapper/ (differs from the project name).
+[tool.uv.build-backend]
+module-name = "linemapper"
 
 # ---------------------------------------------------------------
 # Ruff: formatter + linter
