@@ -1,2 +1,5 @@
 #!/usr/bin/env bash
-# Wrapper so line mapping can be run as a terminal command: ./lm.sh <v1> <v2> <out_dir>
+# Run line mapping as a terminal command: ./lm.sh <v1> <v2> <out_dir>
+# Works from any folder; paths are relative to where you run it.
+here="$(cd "$(dirname "$0")" && pwd)"
+exec uv run --project "$here" python "$here/lm.py" "$@"
