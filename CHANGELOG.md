@@ -25,6 +25,7 @@ How to add an entry:
 - Starting algorithm settings from the LHDiff paper in `config.py` (weights, threshold, context window, top-k), and a choice of content and context similarity method by name, so method combinations can be compared. (@techo-anant)
 - Sanitize lines before mapping: collapse whitespace and lowercase. (@dignesh1207)
 - SimHash fingerprints for lines, so similar lines can be found quickly. (@dignesh1207)
+- Four content similarity methods to choose from by name: Levenshtein (default), Damerau-Levenshtein, LCS, and difflib ratio. (@dignesh1207)
 
 ## [0.1.0] - 2026-11-02
 
