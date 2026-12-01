@@ -1,1 +1,24 @@
-"""Shared settings: data paths, THRESHOLD, CONTENT/CONTEXT weights, top-k size."""
+"""Shared settings: data paths, similarity methods, weights, threshold, sizes."""
+
+from pathlib import Path
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+DATA_DIR = PROJECT_ROOT / "data"
+RAW_DATA_DIR = DATA_DIR / "raw"
+PROCESSED_DATA_DIR = DATA_DIR / "processed"
+
+# Default similarity methods: names of entries in the CONTENT / CONTEXT tables in
+# mapping/similarity.py. LineMapper uses these unless given others (to compare combos).
+CONTENT_METHOD = "levenshtein"
+CONTEXT_METHOD = "cosine"
+
+# Starting values from the LHDiff paper (Asaduzzaman et al., ICSM 2013).
+# combined = CONTENT_WEIGHT * content_sim + CONTEXT_WEIGHT * context_sim
+CONTENT_WEIGHT = 0.6
+CONTEXT_WEIGHT = 0.4
+# A candidate counts as a match only if its combined score reaches this.
+THRESHOLD = 0.45
+# Lines above and below a line that make up its context (for context_sim).
+CONTEXT_WINDOW = 4
+# How many SimHash-nearest candidates to score for each leftover line.
+TOP_K = 15
