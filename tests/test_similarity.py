@@ -11,7 +11,6 @@ from linemapper.mapping.similarity import (
     damerau_levenshtein,
     damerau_levenshtein_distance,
     difflib_ratio,
-    jaccard,
     lcs,
     lcs_length,
     levenshtein,
@@ -200,8 +199,8 @@ def test_context_default_window_comes_from_config():
 ALL_CONTEXT_METHODS = list(CONTEXT.values())
 
 
-def test_context_table_lists_both_methods():
-    assert set(CONTEXT) == {"cosine", "jaccard"}
+def test_context_table_lists_cosine():
+    assert set(CONTEXT) == {"cosine"}
 
 
 def test_default_context_method_is_in_table():
@@ -241,11 +240,6 @@ def test_context_methods_are_symmetric(method):
 
 
 @pytest.mark.parametrize("method", ALL_CONTEXT_METHODS)
-def test_line_breaks_and_order_do_not_matter(method):
-    assert method(["a b", "c"], ["c a", "b"]) == pytest.approx(1.0)
-
-
-@pytest.mark.parametrize("method", ALL_CONTEXT_METHODS)
 @pytest.mark.parametrize(
     ("old", "new"),
     [
@@ -279,13 +273,5 @@ def test_cosine_counts_repeated_tokens():
     assert cosine(["x x y"], ["x y"]) == pytest.approx(3 / (5**0.5 * 2**0.5))
 
 
-# --- Jaccard ----------------------------------------------------------------
-
-
-def test_jaccard_score():
-    # {x, y} vs {y, z}: 1 shared / 3 total
-    assert jaccard(["x y"], ["y z"]) == pytest.approx(1 / 3)
-
-
-def test_jaccard_ignores_repeated_tokens():
-    assert jaccard(["x x y"], ["x y"]) == 1.0
+def test_cosine_ignores_token_order_and_line_breaks():
+    assert cosine(["a b", "c"], ["c a", "b"]) == pytest.approx(1.0)

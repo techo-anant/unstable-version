@@ -206,19 +206,6 @@ def cosine(old_context: Sequence[str], new_context: Sequence[str]) -> float:
     return min(1.0, dot / (norm_old * norm_new))  # min() guards against rounding
 
 
-def jaccard(old_context: Sequence[str], new_context: Sequence[str]) -> float:
-    """Jaccard similarity: shared distinct tokens / all distinct tokens.
-
-    Ignores how often a token appears. Two empty contexts score 1.
-    """
-    old_tokens = set(_context_tokens(old_context))
-    new_tokens = set(_context_tokens(new_context))
-    if not old_tokens and not new_tokens:
-        return 1.0
-    return len(old_tokens & new_tokens) / len(old_tokens | new_tokens)
-
-
 CONTEXT: dict[str, Callable[[Sequence[str], Sequence[str]], float]] = {
     "cosine": cosine,
-    "jaccard": jaccard,
 }

@@ -119,7 +119,7 @@ Run inside the `LineMapper` class (`mapping/line_mapper.py`), in this order:
 - **content_sim**: how similar the line itself is. Methods in `CONTENT`: `levenshtein` (default),
   `damerau_levenshtein`, `lcs`, `difflib`.
 - **context_sim**: how similar the surrounding lines are. Methods in `CONTEXT`: `cosine` (default,
-  token counts) and `jaccard` (distinct tokens). Build a line's context with `context_lines(lines, i)`:
+  token counts); `n-gram` and `embeddings` are planned. Build a line's context with `context_lines(lines, i)`:
   up to `CONTEXT_WINDOW` non-blank lines above and below line `i`, not the line itself, from the
   whole sanitized file. Blank lines are skipped and don't count toward the window.
 
