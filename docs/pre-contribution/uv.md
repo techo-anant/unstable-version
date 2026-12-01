@@ -194,6 +194,7 @@ See [knowledge.md](../reference/knowledge.md) for when to bump which, and the fu
 | Merge conflict in `uv.lock`                          | Take either side, then run `uv lock` to regenerate it, and `git add uv.lock` |
 | "Required uv version" error                          | `uv self update` (or `brew upgrade uv`)                    |
 | `uv: command not found`                              | Restart the terminal after installing, or reinstall (section 2) |
+| macOS: `No module named 'linemapper'` even after `uv sync` | The repo is probably in an iCloud-synced folder (Desktop/Documents), which hides `.venv`'s `.pth` file, and Python 3.13 skips hidden ones. Quick fix: `chflags nohidden .venv/lib/python3.13/site-packages/*.pth`. Lasting fix: move the repo out of iCloud (e.g. `~/code/`) |
 
 ---
 

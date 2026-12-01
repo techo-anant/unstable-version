@@ -19,13 +19,13 @@ How to add an entry:
 
 ### Added
 
-- Unchanged lines between two file versions are now matched exactly before the fuzzy matching steps. (@MarkeKy)
-- `lm.py <v1> <v2> <out_dir>` maps lines of v1 to v2 and saves the result as dataset-style XML. (@techo-anant)
-- `compare.py <dataset_dir>` scores the mapping on every test in a dataset and prints % correct per file and the average. (@techo-anant)
-- Starting algorithm settings from the LHDiff paper in `config.py` (weights, threshold, context window, top-k), and a choice of content and context similarity method by name, so method combinations can be compared. (@techo-anant)
-- Sanitize lines before mapping: collapse whitespace and lowercase. (@dignesh1207)
-- SimHash fingerprints for lines, so similar lines can be found quickly. (@dignesh1207)
-- Four content similarity methods to choose from by name: Levenshtein (default), Damerau-Levenshtein, LCS, and difflib ratio. (@dignesh1207)
+- Unchanged lines between two file versions are now matched exactly before the fuzzy matching steps. (#6, @MarkeKy)
+- `lm.py <v1> <v2> <out_dir>` maps lines of v1 to v2 and saves the result as dataset-style XML. (#4, @techo-anant)
+- `compare.py <dataset_dir>` scores the mapping on every test in a dataset and prints % correct per file and the average. (#4, @techo-anant)
+- Starting algorithm settings from the LHDiff paper in `config.py` (weights, threshold, context window, top-k), and a choice of content and context similarity method by name, so method combinations can be compared. (#4, @techo-anant)
+- Sanitize lines before mapping: collapse whitespace and lowercase. (#5, @dignesh1207)
+- SimHash fingerprints for lines, so similar lines can be found quickly. (#8, @dignesh1207)
+- Four content similarity methods to choose from by name: Levenshtein (default), Damerau-Levenshtein, LCS, and difflib ratio. (#9, @dignesh1207)
 
 ## [0.1.0] - 2026-11-02
 
