@@ -1,4 +1,4 @@
-"""Sanitize lines before mapping: collapse whitespace and lowercase."""
+"""Sanitize lines before mapping: collapse whitespace and lowercase. Algorithm side."""
 
 
 def sanitize_line(line: str) -> str:

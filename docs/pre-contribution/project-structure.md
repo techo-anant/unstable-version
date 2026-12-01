@@ -74,7 +74,7 @@ Notebooks, tests, data, and scripts live **next to** `src/`, not inside it.
 - **`config.py`**: paths (`DATA_DIR = PROJECT_ROOT / "data"`), thresholds, weights.
   Nobody hardcodes `/Users/someone/...` anywhere; everyone imports paths from here.
 - **`cli.py`**: reads the command-line arguments for `lm.py`. No logic of its own.
-- **`preprocessing/`**: turns raw files into clean input for the algorithm (e.g. `sanitize.py`).
+- **`preprocessing/`**: reads raw files into lists of lines for the algorithm (`read.py`). Cleaning the lines is the algorithm's job.
 - **`mapping/`**: the core logic. Takes clean input, returns pairs of `(idx_v1, idx_v2)`. Knows nothing about files or XML.
 - **`formatting/`**: turns those pairs into the output format (`file.xml`). The only place that knows the XML layout.
 - **`evaluation/`**: loads the given dataset and compares our output with the expected result.
@@ -104,7 +104,7 @@ and avoids "works on my machine" import bugs.
 3. Import it back into the notebook:
 
    ```python
-   from linemapper.preprocessing.sanitize import sanitize
+   from linemapper.preprocessing.read import read_lines
    ```
 
 Everyone then uses the same tested function instead of copy-pasting cells.
@@ -182,7 +182,7 @@ If a result matters for the submission, save it as a file in `reports/figures/`.
 ## 6. Tests
 
 - Tests live in `tests/`, and file names start with `test_`.
-- Mirror the package: code in `src/linemapper/preprocessing/sanitize.py` → tests in `tests/test_sanitize.py`.
+- Mirror the package: code in `src/linemapper/preprocessing/read.py` → tests in `tests/test_read.py`.
 - Run them with:
 
   ```bash
