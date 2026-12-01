@@ -19,6 +19,7 @@ How to add an entry:
 
 ### Added
 
+- Unchanged lines between two file versions are now matched exactly before the fuzzy matching steps. (@MarkeKy)
 - `lm.py <v1> <v2> <out_dir>` maps lines of v1 to v2 and saves the result as dataset-style XML. (@techo-anant)
 - `compare.py <dataset_dir>` scores the mapping on every test in a dataset and prints % correct per file and the average. (@techo-anant)
 - Starting algorithm settings from the LHDiff paper in `config.py` (weights, threshold, context window, top-k), and a choice of content and context similarity method by name, so method combinations can be compared. (@techo-anant)
