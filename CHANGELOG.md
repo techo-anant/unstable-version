@@ -23,6 +23,7 @@ How to add an entry:
 - `lm.py <v1> <v2> <out_dir>` maps lines of v1 to v2 and saves the result as dataset-style XML. (@techo-anant)
 - `compare.py <dataset_dir>` scores the mapping on every test in a dataset and prints % correct per file and the average. (@techo-anant)
 - Starting algorithm settings from the LHDiff paper in `config.py` (weights, threshold, context window, top-k), and a choice of content and context similarity method by name, so method combinations can be compared. (@techo-anant)
+- Sanitize lines before mapping: collapse whitespace and lowercase. (@dignesh1207)
 
 ## [0.1.0] - 2026-11-02
 
