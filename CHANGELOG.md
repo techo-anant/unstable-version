@@ -17,6 +17,10 @@ How to add an entry:
 
 ## [Unreleased]
 
+### Added
+
+- Sanitize lines before mapping: collapse whitespace and lowercase. (@dignesh1207)
+
 ## [0.1.0] - 2026-11-02
 
 ### Added
