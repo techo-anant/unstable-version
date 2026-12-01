@@ -89,6 +89,8 @@ GitHub shows a **"Compare & pull request"** button after you push (or go to the 
 
 - CI runs on GitHub: **Lint, format, and file checks**, **Tests**, **Conventional Commits**
   (all commits + PR title). Results are on the PR's **Checks** tab.
+- **PR title check failed?** Edit the title on GitHub and save. CI re-runs by itself.
+  Don't use **Re-run jobs** for this: it re-checks the old title.
 - **Another team member** reviews it.
 - Changes requested? Commit on the same branch and `git push`. The PR updates automatically.
   No need to open a new PR.
@@ -102,9 +104,14 @@ All your branch's commits become **one clean commit** on `main`.
 
 ```bash
 git checkout main
+git fetch --prune                     # also forgets branches deleted on GitHub
 git pull
-git branch -d feat/login-page         # delete your local branch
+git branch -D feat/login-page         # delete your local branch
 ```
+
+Why `-D` and not `-d`: squash-merging puts a **new** commit on `main`, so git doesn't recognize
+your branch as merged and `-d` refuses with "not fully merged". `-D` deletes it anyway, so only
+use it once the PR shows **Merged** on GitHub.
 
 On GitHub, click **Delete branch** on the merged PR (or the maintainer enables auto-delete).
 
@@ -175,7 +182,7 @@ Stuck? Cancel the merge and ask for help: `git merge --abort`.
 | Push again                           | `git push`                                |
 | Update my branch with `main`         | `git fetch origin && git merge origin/main` |
 | Cancel a merge                       | `git merge --abort`                       |
-| Delete a merged branch               | `git branch -d <branch>`                  |
+| Delete a merged branch (see Step 8)  | `git branch -D <branch>`                  |
 | Fix a commit mistake                 | See [knowledge.md](../reference/knowledge.md), Part 2  |
 
 ---

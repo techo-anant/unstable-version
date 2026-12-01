@@ -4,8 +4,10 @@ How the line-mapping tool is put together, as agreed at the team whiteboard sess
 Photos of the original board are in [images/](images/).
 
 > **Status:** the system (everything except the algorithm) is implemented and tested.
-> The algorithm (`mapping/`) is not written yet, so `lm.py` and `compare.py`
-> stop with `cannot import name 'LineMapper'` until it is.
+> In the algorithm (`mapping/`), steps 0–2 and the content half of step 4 are done:
+> `sanitize.py`, `unix_diff.py`, `simhash.py`, and the `CONTENT` methods in `similarity.py`.
+> Still to do: `candidates.py` (step 3), the `CONTEXT` methods, and the `LineMapper` class.
+> Until `LineMapper` exists, `lm.py` and `compare.py` stop with `cannot import name 'LineMapper'`.
 
 ---
 
@@ -107,14 +109,15 @@ Run inside the `LineMapper` class (`mapping/line_mapper.py`), in this order:
 
 | Step | File | What it does |
 |------|------|--------------|
-| 0 | `mapping/sanitize.py` | Sanitize both versions (normalize lines) |
+| 0 | `mapping/sanitize.py` | Sanitize both versions: collapse whitespace runs to one space, strip the ends, lowercase. Never adds or removes lines, so line numbers stay valid |
 | 1 | `mapping/unix_diff.py` | Unix diff matches unchanged lines. Only the **leftover** lines go on |
-| 2 | `mapping/simhash.py` | SimHash fingerprint for each leftover line |
-| 3 | `mapping/candidates.py` | Keep the **top-k** (`TOP_K` = 15) closest candidates in the new version for each old line |
+| 2 | `mapping/simhash.py` | 64-bit SimHash fingerprint for each leftover line (`simhash()`), compared with `hamming_distance()` |
+| 3 | `mapping/candidates.py` | Keep the **top-k** (`TOP_K` = 15) candidates in the new version with the smallest Hamming distance to each old line |
 | 4 | `mapping/similarity.py` | Score each candidate: `combined = CONTENT_WEIGHT × content_sim + CONTEXT_WEIGHT × context_sim` |
 | 5 | `mapping/line_mapper.py` | Accept the best candidate if `combined ≥ THRESHOLD`, otherwise the line is unmapped |
 
-- **content_sim**: how similar the line itself is (default: edit distance).
+- **content_sim**: how similar the line itself is. Methods in `CONTENT`: `levenshtein` (default),
+  `damerau_levenshtein`, `lcs`, `difflib`.
 - **context_sim**: how similar the surrounding lines are (default: cosine similarity).
 
 Each kind can have several methods. `similarity.py` lists them by name in two tables,
@@ -138,6 +141,29 @@ From the LHDiff paper (Asaduzzaman et al., ICSM 2013):
 | `TOP_K` | 15 | candidates kept after SimHash |
 
 These are starting points. Tune them using the evaluation score.
+Always import them from `config.py`; never type the numbers into the algorithm.
+
+### Choosing methods and tuning
+
+Team decisions:
+
+1. **Get Levenshtein + cosine working first**, end to end.
+2. **Then compare every content × context combination.** For each pair, try `THRESHOLD`
+   from 0.3 to 0.7 and save the results as a CSV in `reports/`.
+3. **Tune on `eclipseTest`**, and keep our own 25-file dataset (goal 2) for the final score only,
+   so the final number isn't measured on the data we tuned on.
+4. **No GPU needed.** If runs get slow, switch the distances to `rapidfuzz` and run files in parallel.
+
+### Notes for whoever writes `LineMapper`
+
+- Similarity methods and SimHash expect **sanitized** lines (step 0 first).
+- Always call content methods as `method(old_line, new_line)`. `difflib` is not symmetric:
+  swapping the arguments can change the score.
+- The distance-based content methods share one scale, `1 - distance / length of the longer line`,
+  so scores from different methods are comparable.
+- SimHash treats a line as a bag of tokens, so word order doesn't change the fingerprint.
+  Step 4 sees the order, so this only affects which candidates get shortlisted.
+- SimHash uses `hashlib`, not Python's `hash()`, so results are the same on every run.
 
 ### Sanity check
 

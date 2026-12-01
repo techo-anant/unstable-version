@@ -2,8 +2,8 @@
 
 How the repository is organized, what goes where, and how the pieces work together.
 
-> Our package is `linemapper`. The folders exist, but the code isn't written yet.
-> For how the pieces connect, see [architecture.md](../reference/architecture.md).
+> Our package is `linemapper`. The system is written; the algorithm is in progress
+> (see the status note in [architecture.md](../reference/architecture.md), which also shows how the pieces connect).
 
 ---
 
@@ -12,6 +12,7 @@ How the repository is organized, what goes where, and how the pieces work togeth
 ```
 unstable-version/
 ├── lm.py, lm.sh               ← run line mapping from the terminal
+├── compare.py                 ← evaluate line mapping on a dataset
 ├── src/
 │   └── linemapper/            ← reusable Python code (the "library")
 │       ├── __init__.py
@@ -26,9 +27,10 @@ unstable-version/
 │   ├── 01-ab-initial-exploration.ipynb
 │   └── 02-cd-cleaning-tests.ipynb
 │
-├── tests/                     ← pytest tests, mirroring src/
-│   ├── test_load.py
-│   └── test_processing.py
+├── tests/                     ← pytest tests, one file per module in src/
+│   ├── test_read.py           #   tests for preprocessing/read.py
+│   ├── test_simhash.py        #   tests for mapping/simhash.py
+│   └── ...
 │
 ├── scripts/                   ← tooling and one-off tasks (e.g. the commit message checker)
 ├── data/                      ← local datasets, NOT in git (see data/README.md)
