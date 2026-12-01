@@ -10,10 +10,20 @@ config.CONTENT_METHOD / config.CONTEXT_METHOD name the defaults.
 
 Content methods expect sanitized lines. The distance-based ones are scored as
 1 - distance / length of the longer line, so all methods share one scale.
+
+A context is the list of lines around a line, built with context_lines(): up to
+config.CONTEXT_WINDOW non-blank lines above and below it, not the line itself.
+Context methods treat it as a bag of tokens (simhash.tokenize), so token order
+and line breaks don't matter.
 """
 
-from collections.abc import Callable
+import math
+from collections import Counter
+from collections.abc import Callable, Sequence
 from difflib import SequenceMatcher
+
+from linemapper import config
+from linemapper.mapping.simhash import tokenize
 
 # ---------------------------------------------------------------
 # Distances (number of edits)
@@ -132,4 +142,83 @@ CONTENT: dict[str, Callable[[str, str], float]] = {
     "damerau_levenshtein": damerau_levenshtein,
     "lcs": lcs,
     "difflib": difflib_ratio,
+}
+
+
+# ---------------------------------------------------------------
+# Context: the lines around a line
+# ---------------------------------------------------------------
+
+
+def context_lines(
+    lines: Sequence[str], index: int, window: int = config.CONTEXT_WINDOW
+) -> list[str]:
+    """Up to `window` non-blank lines above and below lines[index], top to bottom.
+
+    The line itself is left out, blank lines are skipped (they don't count toward
+    `window`), and the context stops at the start and end of the file.
+    `index` is 0-based. Pass the whole sanitized file, matched lines included.
+    """
+    above: list[str] = []
+    i = index - 1
+    while i >= 0 and len(above) < window:
+        if lines[i].strip():
+            above.append(lines[i])
+        i -= 1
+
+    below: list[str] = []
+    i = index + 1
+    while i < len(lines) and len(below) < window:
+        if lines[i].strip():
+            below.append(lines[i])
+        i += 1
+
+    return above[::-1] + below
+
+
+def _context_tokens(context: Sequence[str]) -> Counter[str]:
+    """Count the tokens in all lines of a context."""
+    counts: Counter[str] = Counter()
+    for line in context:
+        counts.update(tokenize(line))
+    return counts
+
+
+# ---------------------------------------------------------------
+# Context methods: (old_context, new_context) -> score in [0, 1]
+# ---------------------------------------------------------------
+
+
+def cosine(old_context: Sequence[str], new_context: Sequence[str]) -> float:
+    """Cosine similarity of token counts; the default context method.
+
+    Two empty contexts score 1 (nothing differs); one empty context scores 0.
+    """
+    old_counts = _context_tokens(old_context)
+    new_counts = _context_tokens(new_context)
+    if not old_counts and not new_counts:
+        return 1.0
+    if not old_counts or not new_counts:
+        return 0.0
+    dot = sum(count * new_counts[token] for token, count in old_counts.items())
+    norm_old = math.sqrt(sum(count * count for count in old_counts.values()))
+    norm_new = math.sqrt(sum(count * count for count in new_counts.values()))
+    return min(1.0, dot / (norm_old * norm_new))  # min() guards against rounding
+
+
+def jaccard(old_context: Sequence[str], new_context: Sequence[str]) -> float:
+    """Jaccard similarity: shared distinct tokens / all distinct tokens.
+
+    Ignores how often a token appears. Two empty contexts score 1.
+    """
+    old_tokens = set(_context_tokens(old_context))
+    new_tokens = set(_context_tokens(new_context))
+    if not old_tokens and not new_tokens:
+        return 1.0
+    return len(old_tokens & new_tokens) / len(old_tokens | new_tokens)
+
+
+CONTEXT: dict[str, Callable[[Sequence[str], Sequence[str]], float]] = {
+    "cosine": cosine,
+    "jaccard": jaccard,
 }
