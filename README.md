@@ -57,13 +57,17 @@ uv run pre-commit run --all-files    # all checks pass
 ## Project structure
 
 ```
-src/          the tool's source code (coming soon)
-notebooks/    experiments and exploration (coming soon)
-tests/        tests (coming soon)
-data/         datasets (coming soon; local only, not in git)
+lm.py, lm.sh  run line mapping from the terminal
+src/          the tool's source code (package: linemapper)
+notebooks/    experiments and exploration
+tests/        tests
+data/         datasets (local only, not in git)
+reports/      figures and results for the submission
 docs/         team guides
 scripts/      project tooling
 ```
+
+How it all fits together: [docs/reference/architecture.md](docs/reference/architecture.md).
 
 ## Contributing
 

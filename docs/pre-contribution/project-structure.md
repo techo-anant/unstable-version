@@ -2,8 +2,8 @@
 
 How the repository is organized, what goes where, and how the pieces work together.
 
-> `your_package` below is a placeholder for our real package name (short, lowercase, underscores).
-> `src/` and `tests/` haven't been created yet. This is the target layout.
+> Our package is `linemapper`. The folders exist, but the code isn't written yet.
+> For how the pieces connect, see [architecture.md](../reference/architecture.md).
 
 ---
 
@@ -11,18 +11,16 @@ How the repository is organized, what goes where, and how the pieces work togeth
 
 ```
 unstable-version/
+├── lm.py, lm.sh               ← run line mapping from the terminal
 ├── src/
-│   └── your_package/          ← reusable Python code (the "library")
+│   └── linemapper/            ← reusable Python code (the "library")
 │       ├── __init__.py
-│       ├── config.py          # paths, constants, settings in one place
-│       ├── data/              # loading and saving datasets
-│       │   ├── __init__.py
-│       │   └── load.py
-│       ├── processing/        # cleaning, transforming data
-│       ├── analysis/          # the core logic of the project
-│       ├── visualization/     # plotting functions
-│       ├── utils/             # small generic helpers
-│       └── main.py            # entry point, if the project "runs"
+│       ├── config.py          # paths, thresholds, weights in one place
+│       ├── cli.py             # argument parsing for lm.py
+│       ├── preprocessing/     # input adapter: raw → processed input
+│       ├── mapping/           # the line-mapping algorithm
+│       ├── formatting/        # output adapter: index pairs → file.xml
+│       └── evaluation/        # scoring against the dataset
 │
 ├── notebooks/                 ← exploration and experiments
 │   ├── 01-ab-initial-exploration.ipynb
@@ -62,7 +60,7 @@ Notebooks, tests, data, and scripts live **next to** `src/`, not inside it.
 
 | Folder        | Put here                                               | Don't put here                       |
 |---------------|--------------------------------------------------------|--------------------------------------|
-| `src/your_package/` | Reusable functions and classes, used by more than one notebook/script | Experiments, one-off code, data |
+| `src/linemapper/` | Reusable functions and classes, used by more than one notebook/script | Experiments, one-off code, data |
 | `notebooks/`  | Exploration, experiments, showing results              | Functions other people need to reuse |
 | `tests/`      | `pytest` tests for code in `src/`                      | Notebooks, data                      |
 | `scripts/`    | Tooling, one-off tasks (e.g. download data, export report) | Core project logic               |
@@ -71,20 +69,17 @@ Notebooks, tests, data, and scripts live **next to** `src/`, not inside it.
 
 ---
 
-## 3. Inside the package (`src/your_package/`)
+## 3. Inside the package (`src/linemapper/`)
 
-- **`config.py`**: paths (`DATA_DIR = PROJECT_ROOT / "data"`), constants, settings.
+- **`config.py`**: paths (`DATA_DIR = PROJECT_ROOT / "data"`), thresholds, weights.
   Nobody hardcodes `/Users/someone/...` anywhere; everyone imports paths from here.
-- **`data/`**: functions that read the raw dataset and save processed data. The only place that knows file formats.
-- **`processing/`**: cleaning, filtering, feature engineering. Pure functions, easy to test.
-- **`analysis/`**: the core logic: whatever the project actually computes or decides.
-- **`visualization/`**: reusable plotting functions, so charts look consistent across the project.
-- **`utils/`**: small generic helpers (logging setup, timers).
-  ⚠️ Don't let `utils` become a junk drawer. If a helper belongs to a topic, put it in that topic's folder.
-- **`main.py`**: entry point if the project is run as a program (`uv run python -m your_package.main`).
+- **`cli.py`**: reads the command-line arguments for `lm.py`. No logic of its own.
+- **`preprocessing/`**: turns raw files into clean input for the algorithm (e.g. `sanitize.py`).
+- **`mapping/`**: the core logic. Takes clean input, returns pairs of `(idx_v1, idx_v2)`. Knows nothing about files or XML.
+- **`formatting/`**: turns those pairs into the output format (`file.xml`). The only place that knows the XML layout.
+- **`evaluation/`**: loads the given dataset and compares our output with the expected result.
 
-These folders are a starting point. Adapt them to the project's real domain.
-A good pattern is **one sub-package per feature** (e.g. line mapping, evaluation, bug classification).
+The step-by-step algorithm is in [architecture.md](../reference/architecture.md).
 
 ### Why `src/` and not the package at the root?
 
@@ -109,7 +104,7 @@ and avoids "works on my machine" import bugs.
 3. Import it back into the notebook:
 
    ```python
-   from your_package.processing.clean import remove_outliers
+   from linemapper.preprocessing.sanitize import sanitize
    ```
 
 Everyone then uses the same tested function instead of copy-pasting cells.
@@ -164,7 +159,7 @@ but Jupyter Lab and other tools don't. Avoid `"../data/raw/file.csv"`; it's frag
 Always use the paths from `config.py`, which work everywhere:
 
 ```python
-from your_package.config import RAW_DATA_DIR
+from linemapper.config import RAW_DATA_DIR
 
 df = pd.read_csv(RAW_DATA_DIR / "file.csv")
 ```
@@ -187,7 +182,7 @@ If a result matters for the submission, save it as a file in `reports/figures/`.
 ## 6. Tests
 
 - Tests live in `tests/`, and file names start with `test_`.
-- Mirror the package: code in `src/your_package/processing/clean.py` → tests in `tests/test_clean.py`.
+- Mirror the package: code in `src/linemapper/preprocessing/sanitize.py` → tests in `tests/test_sanitize.py`.
 - Run them with:
 
   ```bash
