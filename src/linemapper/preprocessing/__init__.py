@@ -1,1 +1,1 @@
-"""Input adapter: raw input -> processed (sanitized) input."""
+"""Input adapter: raw files -> lists of lines for the algorithm."""

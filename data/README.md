@@ -5,8 +5,15 @@ Everything in this folder is ignored except this README.
 
 ## Getting the dataset
 
-**No dataset yet.** When one is added, this section will say where to download it
-and where to put the files (`data/raw/`).
+The given evaluation dataset is `EvaluationDataset.zip` (shared by the course).
+Put it in `data/raw/` and unzip it there, from the project root:
+
+```bash
+unzip data/raw/EvaluationDataset.zip -d data/raw -x '__MACOSX/*'
+```
+
+This creates `data/raw/eclipseTest/`. Run the evaluation with
+`uv run python compare.py data/raw/eclipseTest` (see `docs/reference/architecture.md`).
 
 ## Layout
 

@@ -41,16 +41,56 @@ uv run pre-commit install
 
 ```bash
 uv run python --version              # Python 3.13.x
+uv run pytest                        # all tests pass
 uv run pre-commit run --all-files    # all checks pass
 ```
+
+## Using the tool
+
+### Map lines between two versions of a file
+
+```bash
+uv run python lm.py <v1> <v2> <out_dir>
+```
+
+- `<v1>`: the old version of the file
+- `<v2>`: the new version of the file
+- `<out_dir>`: the folder to save the result in (created if missing)
+
+It writes `<out_dir>/<v1>_to_<v2>.xml` and prints its path. Each line of `<v1>` gets one
+`<LOCATION ORIG="old line" NEW="new line" />`, where `NEW="-1"` means the line was deleted.
+
+`./lm.sh <v1> <v2> <out_dir>` does the same thing and works from any folder.
+
+### Evaluate on the dataset
+
+1. Get `EvaluationDataset.zip` (shared by the course), put it in `data/raw/`, and unzip it:
+
+   ```bash
+   unzip data/raw/EvaluationDataset.zip -d data/raw -x '__MACOSX/*'
+   ```
+
+2. Run the evaluation:
+
+   ```bash
+   uv run python compare.py data/raw/eclipseTest
+   ```
+
+It prints the % of lines mapped correctly for each file, then the average.
+Our XML output goes to `data/processed/` (change it with `--out <folder>`).
+
+Note: `FontData` always prints a version 1 sanity-check warning. That comes from a typo in the
+dataset's answers (`ORIG="104" NEW="103"`), not from our code.
 
 ## Everyday commands
 
 | Task                    | Command                    |
 |-------------------------|----------------------------|
 | Update after `git pull` | `uv sync`                  |
-| Run a script            | `uv run python <file>.py`  |
+| Map lines of two files  | `uv run python lm.py <v1> <v2> <out_dir>` |
+| Evaluate on a dataset   | `uv run python compare.py data/raw/eclipseTest` |
 | Run tests               | `uv run pytest`            |
+| Run any script          | `uv run python <file>.py`  |
 | Add a package           | `uv add <package>`         |
 | Format and lint         | `uv run ruff format . && uv run ruff check .` |
 
@@ -58,6 +98,7 @@ uv run pre-commit run --all-files    # all checks pass
 
 ```
 lm.py, lm.sh  run line mapping from the terminal
+compare.py    evaluate line mapping on a dataset
 src/          the tool's source code (package: linemapper)
 notebooks/    experiments and exploration
 tests/        tests
