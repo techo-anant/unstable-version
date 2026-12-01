@@ -17,6 +17,10 @@ How to add an entry:
 
 ## [Unreleased]
 
+### Added
+
+- Unchanged lines between two file versions are now matched exactly before the fuzzy matching steps. (@MarkeKy)
+
 ## [0.1.0] - 2026-11-02
 
 ### Added
