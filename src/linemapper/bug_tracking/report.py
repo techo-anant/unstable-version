@@ -1,7 +1,7 @@
-"""Write the results to reports/bugs.csv. Owner: A.
+"""Write the results to reports/bugs.csv.
 
-BUGS_CSV_COLUMNS is the format C's comparison reads, so changing it needs
-A and C to agree.
+BUGS_CSV_COLUMNS is the format compare_baseline.py reads, so a change here
+must be made there too.
 """
 
 from collections.abc import Iterable
@@ -25,4 +25,4 @@ def write_bugs_csv(
     results: Iterable[BugResult], fix_dates: dict[str, str], out: str | Path
 ) -> Path:
     """Write one row per result (columns: BUGS_CSV_COLUMNS); return the path."""
-    raise NotImplementedError("A: report.write_bugs_csv")
+    raise NotImplementedError("report.write_bugs_csv is not implemented yet")

@@ -346,29 +346,29 @@ Find the commits that introduced bugs by following buggy lines back through hist
 line mapping, and compare the result with the standard method (SZZ with `git blame`).
 The code lives in `src/linemapper/bug_tracking/`. The package structure, the shared data
 shapes and the settings are in place; the other modules are stubs that raise
-`NotImplementedError` until their owner fills them in.
+`NotImplementedError` until they are written.
 
 ```
-MINING        (A)  repo → commits → keyword + noise filters → fix commits
-BUGGY LINES   (B)  LineMapper(before_fix, after_fix) → changed lines in before_fix
-TRACE BACK    (B)  walk older versions with LineMapper → bug-introducing commit
-REPORT        (A)  results → reports/bugs.csv
-BASELINE      (C)  PyDriller git-blame SZZ on the same fixes
-COMPARISON    (C)  ours vs baseline → agreement % + disagreements.csv
+MINING         repo → commits → keyword + noise filters → fix commits
+BUGGY LINES    LineMapper(before_fix, after_fix) → changed lines in before_fix
+TRACE BACK     walk older versions with LineMapper → bug-introducing commit
+REPORT         results → reports/bugs.csv
+BASELINE       PyDriller git-blame SZZ on the same fixes
+COMPARISON     ours vs baseline → agreement % + disagreements.csv
 ```
 
-| File | Owner | What it does |
-|---|---|---|
-| `models.py` | A (approved by B, C) | `FixCommit`, `BuggyLine`, `BugResult`: the shapes every part uses |
-| `repo.py` | A | open/clone a repo, a file at a commit, a file's history (PyDriller) |
-| `fix_finder.py` | A | `find_fix_commits()`: keyword filter + noise filters |
-| `changed_lines.py` | B | `buggy_lines()`: lines a fix changed or deleted, via `LineMapper` |
-| `tracer.py` | B | `trace()`: walk back to the bug-introducing commit |
-| `report.py` | A | `write_bugs_csv()` → `reports/bugs.csv` |
-| `baseline.py` | C | `blame_szz()` / `blame_all()`: git-blame SZZ on the same fixes; `write_baseline_csv()` → `reports/baseline.csv` (done) |
-| `compare_baseline.py` | C | `compare()`: agree / overlap / disagree / ours only / baseline only; writes `comparison.csv`, `disagreements.csv` (done) |
-| `scripts/find_bug_introducing.py` | A | CLI: `<repo-url-or-path>` → `reports/bugs.csv` |
-| `scripts/compare_baseline.py` | C | CLI: `<repo-path>` (runs the baseline) or `--baseline-csv` (reuses a saved one), `--ours reports/bugs.csv` → prints counts + agreement %, writes the CSVs (done) |
+| File | What it does |
+|---|---|
+| `models.py` | `FixCommit`, `BuggyLine`, `BugResult`: the shapes every part uses |
+| `repo.py` | open/clone a repo, a file at a commit, a file's history (PyDriller) |
+| `fix_finder.py` | `find_fix_commits()`: keyword filter + noise filters |
+| `changed_lines.py` | `buggy_lines()`: lines a fix changed or deleted, via `LineMapper` |
+| `tracer.py` | `trace()`: walk back to the bug-introducing commit |
+| `report.py` | `write_bugs_csv()` → `reports/bugs.csv` |
+| `baseline.py` | `blame_szz()` / `blame_all()`: git-blame SZZ on the same fixes; `write_baseline_csv()` → `reports/baseline.csv` (done) |
+| `compare_baseline.py` | `compare()`: agree / overlap / disagree / ours only / baseline only; writes `comparison.csv`, `disagreements.csv` (done) |
+| `scripts/find_bug_introducing.py` | CLI: `<repo-url-or-path>` → `reports/bugs.csv` |
+| `scripts/compare_baseline.py` | CLI: `<repo-path>` (runs the baseline) or `--baseline-csv` (reuses a saved one), `--ours reports/bugs.csv` → prints counts + agreement %, writes the CSVs (done) |
 
 Shared rules:
 
@@ -377,7 +377,7 @@ Shared rules:
 - Only `repo.py` and `baseline.py` import PyDriller (a project dependency; it needs `git`
   installed, which it already is for working on the repo).
 - `reports/bugs.csv` columns (`report.BUGS_CSV_COLUMNS`): `fix_hash, fix_date, file, line_no,
-  text, introducing_hash, introducing_date, steps_back`. Changing them needs A and C to agree.
+  text, introducing_hash, introducing_date, steps_back`. A change here must be made in `compare_baseline.py` too.
 - Settings in `config.py`:
 
   | Name | Value | Note |
@@ -414,7 +414,7 @@ Agreement % = agree ÷ all pairs. `reports/comparison.csv` lists every pair (bot
 buggy line numbers); `reports/disagreements.csv` lists every pair except **agree**, with an empty
 `manual_check` column to fill in (`ours`, `baseline`, `both wrong`, `unclear`).
 
-> **Decision (team plan, confirmed by C):** when neither method finds an introducing commit
+> **Decision (team plan, confirmed by the team):** when neither method finds an introducing commit
 > for a pair (e.g. the fix only added lines), it counts as **agree**, because the two sets are
 > equal. The alternative was a separate "neither" case left out of the %. Keep this in mind when
 > reading the agreement %: it includes pairs where neither side found anything, so report how

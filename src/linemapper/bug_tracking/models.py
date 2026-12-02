@@ -1,4 +1,4 @@
-"""Data shapes shared by every part of goal 3. Owner: A (approved by B and C).
+"""Data shapes shared by every part of goal 3.
 
 Rules:
 - Line numbers start at 1. -1 means deleted.

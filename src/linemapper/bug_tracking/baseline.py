@@ -1,4 +1,4 @@
-"""Baseline for comparison: SZZ with git blame, via PyDriller. Owner: C.
+"""Baseline for comparison: SZZ with git blame, via PyDriller.
 
 For each fix commit, git blame on the version just before the fix: the commit
 that last touched each deleted or changed line is the suspected bug-introducing
