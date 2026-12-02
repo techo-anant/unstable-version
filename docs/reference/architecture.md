@@ -119,7 +119,9 @@ Run inside the `LineMapper` class (`mapping/line_mapper.py`), in this order:
 - **content_sim**: how similar the line itself is. Methods in `CONTENT`: `levenshtein` (default),
   `damerau_levenshtein`, `lcs`, `difflib`.
 - **context_sim**: how similar the surrounding lines are. Methods in `CONTEXT`: `cosine` (default,
-  token counts); `n-gram` and `embeddings` are planned. Build a line's context with `context_lines(lines, i)`:
+  token counts, order ignored) and `ngram` (counts of `NGRAM_SIZE` consecutive tokens, with a
+  line-end marker after each line, so token and line order count); `embeddings` is planned.
+  Build a line's context with `context_lines(lines, i)`:
   up to `CONTEXT_WINDOW` non-blank lines above and below line `i`, not the line itself, from the
   whole sanitized file. Blank lines are skipped and don't count toward the window.
 
@@ -141,6 +143,7 @@ From the LHDiff paper (Asaduzzaman et al., ICSM 2013):
 | `CONTEXT_WEIGHT` | 0.4 | weight of context_sim; the two weights must add up to 1 |
 | `THRESHOLD` | 0.45 | minimum combined score to accept a match |
 | `CONTEXT_WINDOW` | 4 | lines above and below that make up a line's context |
+| `NGRAM_SIZE` | 2 | tokens per n-gram for the `ngram` context method (our choice, not from LHDiff) |
 | `TOP_K` | 15 | candidates kept after SimHash |
 
 These are starting points. Tune them using the evaluation score.
