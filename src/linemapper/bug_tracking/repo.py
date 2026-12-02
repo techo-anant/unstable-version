@@ -1,8 +1,6 @@
 """Git access through PyDriller: open a repo, read files, walk history. Owner: A.
 
 The only modules allowed to import PyDriller are this one and baseline.py.
-PyDriller is not a dependency yet: it is added in its own pull request once the
-team agrees (`uv add pydriller`).
 """
 
 from pathlib import Path

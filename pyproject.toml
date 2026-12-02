@@ -6,7 +6,9 @@ readme = "README.md"
 requires-python = ">=3.13"
 # Runtime dependencies. Manage with `uv add <pkg>` / `uv remove <pkg>`.
 # Exact versions are recorded in uv.lock.
-dependencies = []
+dependencies = [
+    "pydriller>=2.12",
+]
 
 [build-system]
 requires = ["uv_build>=0.13.6,<0.14"]
