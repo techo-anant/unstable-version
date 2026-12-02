@@ -9,11 +9,18 @@ methods: every content x context method, CONTENT_WEIGHT 0.5-1.0, THRESHOLD 0.30-
 sizes:   for one method pair and weight, TOP_K x CONTEXT_WINDOW (x NGRAM_SIZE for
          the ngram context), each with THRESHOLD 0.30-0.70.
          -> reports/tuning-sizes.csv
+joins:   step 6 (merged and split lines) with the current config settings:
+         JOIN_THRESHOLD 0.40-0.95 x MAX_JOIN_LINES 0 (off), 2-10.
+         -> reports/tuning-joins.csv
+
+    uv run python scripts/tune.py joins data/raw/eclipseTest
+
+Passes other than joins use config.JOIN_THRESHOLD and config.MAX_JOIN_LINES.
 
 Scores are the same as compare.py: % correct per test over versions 2 and up,
 averaged over tests. Each pair of methods is scored once (LineMapper.score_pairs)
-and every weight and threshold is then applied with choose_pairs(), the same
-code LineMapper.map() uses, so the numbers match compare.py exactly.
+and every weight and threshold (and step 6) is then applied with choose_pairs(),
+the same code LineMapper.map() uses, so the numbers match compare.py exactly.
 
 Every row records all settings, the result, the mistakes by kind, the score of
 each test, and the dataset and git commit it was run on. "neighbourhood_average"
@@ -42,6 +49,8 @@ THRESHOLDS = [round(0.30 + 0.05 * k, 2) for k in range(9)]  # 0.30 .. 0.70
 TOP_KS = [5, 10, 15, 25]
 CONTEXT_WINDOWS = [2, 4, 6]
 NGRAM_SIZES = [2, 3]
+JOIN_THRESHOLDS = [round(0.40 + 0.05 * k, 2) for k in range(12)]  # 0.40 .. 0.95
+MAX_JOIN_LINES = [0, 2, 3, 4, 6, 8, 10]  # 0 turns step 6 off
 
 SETTINGS = [
     "content_method",
@@ -52,6 +61,8 @@ SETTINGS = [
     "top_k",
     "context_window",
     "ngram_size",
+    "join_threshold",
+    "max_join_lines",
 ]
 MISTAKES = [
     "deleted_but_matched",  # answer is -1, we matched it
@@ -88,7 +99,14 @@ def score_cases(cases, content: str, context: str) -> list:
     return scored
 
 
-def evaluate(cases, scored, content_weight: float, threshold: float) -> dict:
+def evaluate(
+    cases,
+    scored,
+    content_weight: float,
+    threshold: float,
+    join_threshold: float | None = None,
+    max_join_lines: int | None = None,
+) -> dict:
     """Score one weight + threshold: average, mistakes by kind, % per test."""
     correct: dict[str, int] = {}
     total: dict[str, int] = {}
@@ -97,7 +115,16 @@ def evaluate(cases, scored, content_weight: float, threshold: float) -> dict:
     for (name, _, _, expected), (result, shortlisted) in zip(
         cases, scored, strict=True
     ):
-        ours = dict(choose_pairs(result, content_weight, context_weight, threshold))
+        ours = dict(
+            choose_pairs(
+                result,
+                content_weight,
+                context_weight,
+                threshold,
+                join_threshold,
+                max_join_lines,
+            )
+        )
         total[name] = total.get(name, 0) + len(expected)
         correct.setdefault(name, 0)
         for orig, ok in expected.items():
@@ -149,7 +176,10 @@ def git_commit() -> str:
     return commit + ("-dirty" if dirty else "") if commit else "unknown"
 
 
-def row_for(content, context, content_weight, threshold, result) -> dict:
+def row_for(
+    content, context, content_weight, threshold, result, join=(None, None)
+) -> dict:
+    join_threshold, max_join_lines = join
     return {
         "content_method": content,
         "context_method": context,
@@ -159,6 +189,12 @@ def row_for(content, context, content_weight, threshold, result) -> dict:
         "top_k": config.TOP_K,
         "context_window": config.CONTEXT_WINDOW,
         "ngram_size": config.NGRAM_SIZE,
+        "join_threshold": (
+            config.JOIN_THRESHOLD if join_threshold is None else join_threshold
+        ),
+        "max_join_lines": (
+            config.MAX_JOIN_LINES if max_join_lines is None else max_join_lines
+        ),
         **result,
     }
 
@@ -220,6 +256,21 @@ def tune_sizes(cases, content, context, weight) -> tuple[list[dict], dict]:
     return rows, swept
 
 
+def tune_joins(cases) -> tuple[list[dict], dict]:
+    content, context = config.CONTENT_METHOD, config.CONTEXT_METHOD
+    weight, threshold = config.CONTENT_WEIGHT, config.THRESHOLD
+    print(f"scoring {content} + {context} ...", file=sys.stderr)
+    scored = score_cases(cases, content, context)
+    rows = []
+    for join_threshold, max_lines in itertools.product(JOIN_THRESHOLDS, MAX_JOIN_LINES):
+        result = evaluate(cases, scored, weight, threshold, join_threshold, max_lines)
+        join = (join_threshold, max_lines)
+        rows.append(row_for(content, context, weight, threshold, result, join))
+    swept = {"join_threshold": JOIN_THRESHOLDS, "max_join_lines": MAX_JOIN_LINES}
+    add_neighbourhood(rows, swept)
+    return rows, swept
+
+
 def write_csv(rows: list[dict], out: Path, dataset_dir: Path) -> None:
     run_info = {
         "dataset": str(dataset_dir),
@@ -257,11 +308,16 @@ def main() -> None:
     sizes.add_argument("--context", required=True, choices=sorted(CONTEXT))
     sizes.add_argument("--content-weight", required=True, type=float)
     sizes.add_argument("--out", type=Path, default=REPORTS_DIR / "tuning-sizes.csv")
+    joins = sub.add_parser("joins", help="JOIN_THRESHOLD x MAX_JOIN_LINES (step 6)")
+    joins.add_argument("dataset_dir", type=Path)
+    joins.add_argument("--out", type=Path, default=REPORTS_DIR / "tuning-joins.csv")
     args = parser.parse_args()
 
     cases = load_cases(args.dataset_dir)
     if args.mode == "methods":
         rows, _ = tune_methods(cases)
+    elif args.mode == "joins":
+        rows, _ = tune_joins(cases)
     else:
         rows, _ = tune_sizes(cases, args.content, args.context, args.content_weight)
     write_csv(rows, args.out, args.dataset_dir)

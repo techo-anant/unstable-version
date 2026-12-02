@@ -28,3 +28,12 @@ CONTEXT_WINDOW = 4
 NGRAM_SIZE = 2
 # How many SimHash-nearest candidates to score for each leftover line.
 TOP_K = 15
+
+# Step 6: merged and split lines (mapping/join_lines.py). Our addition, inspired by
+# LHDiff's line-split detection. Tuned with `scripts/tune.py joins`.
+# Most lines joined into one when looking for a merge or split (below 2 turns it off).
+# Also sets the search window: 2 * MAX_JOIN_LINES lines around the expected spot.
+MAX_JOIN_LINES = 8
+# Joined lines count as a match only if their content similarity reaches this.
+# Real merges score close to 1; lower values add matches nobody can check.
+JOIN_THRESHOLD = 0.8
