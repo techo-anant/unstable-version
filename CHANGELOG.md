@@ -17,6 +17,10 @@ How to add an entry:
 
 ## [Unreleased]
 
+### Added
+
+- Git-blame SZZ baseline for goal 3: for each bug-fix commit, finds the commits that last touched the lines it changed, and saves them to `reports/baseline.csv`. (#21, @techo-anant)
+
 ## [0.2.0] - 2026-12-01
 
 ### Added

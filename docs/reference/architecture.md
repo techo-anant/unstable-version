@@ -365,7 +365,7 @@ COMPARISON    (C)  ours vs baseline → agreement % + disagreements.csv
 | `changed_lines.py` | B | `buggy_lines()`: lines a fix changed or deleted, via `LineMapper` |
 | `tracer.py` | B | `trace()`: walk back to the bug-introducing commit |
 | `report.py` | A | `write_bugs_csv()` → `reports/bugs.csv` |
-| `baseline.py` | C | `blame_szz()`: git-blame SZZ on the same fixes → `reports/baseline.csv` |
+| `baseline.py` | C | `blame_szz()` / `blame_all()`: git-blame SZZ on the same fixes; `write_baseline_csv()` → `reports/baseline.csv` (done) |
 | `compare_baseline.py` | C | `compare()`: agree / overlap / disagree / ours only / baseline only |
 | `scripts/find_bug_introducing.py` | A | CLI: `<repo-url-or-path>` → `reports/bugs.csv` |
 | `scripts/compare_baseline.py` | C | CLI: `<repo-path> --ours reports/bugs.csv` → comparison CSVs |
@@ -386,6 +386,14 @@ Shared rules:
   | `CODE_EXTENSIONS` | `(".java",)` | only these files count as code |
   | `MAX_FILES_PER_FIX` | 10 | fixes touching more code files are skipped as noise |
   | `MAX_HISTORY_DEPTH` | 200 | most versions walked back for one file |
+
+**The baseline (`baseline.py`)** uses PyDriller's `get_commits_last_modified_lines`, which looks
+only at the lines the fix deleted (a changed line counts as deleted + added), skips blank and
+comment lines, and runs `git blame -w` (whitespace ignored) on the fix's first parent. We blame
+only the files in `fix.files`, so both methods see the same input. `blame_szz()` returns every
+file in `fix.files`, spelled the same way (so it matches `reports/bugs.csv`); an empty set means
+git blame found nothing (e.g. the fix only added lines). `reports/baseline.csv` has one row per
+`(fix_hash, file, introducing_hash)`, sorted; files with nothing found get no row.
 
 Comparison cases, for each `(fix_hash, file)` (`compare_baseline.CASES`): **agree** (same set of
 introducing commits), **overlap** (some in common), **disagree** (none in common),
