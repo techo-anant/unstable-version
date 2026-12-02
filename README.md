@@ -79,6 +79,9 @@ It writes `<out_dir>/<v1>_to_<v2>.xml` and prints its path. Each line of `<v1>` 
 It prints the % of lines mapped correctly for each file, then the average.
 Our XML output goes to `data/processed/` (change it with `--out <folder>`).
 
+If the folder is missing, has no `.xml` answer files, or a test's `.java` file or `.xml` is missing
+or broken, it prints `error: ...` naming the problem and exits with code 1 instead of a score.
+
 Note: `FontData` always prints a version 1 sanity-check warning. That comes from a typo in the
 dataset's answers (`ORIG="104" NEW="103"`), not from our code.
 

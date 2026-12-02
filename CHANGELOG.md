@@ -31,6 +31,10 @@ How to add an entry:
 - N-gram context similarity, which also takes the order of the surrounding code into account and can be chosen by name. (#13, @MarkeKy)
 - Full line mapping with `LineMapper`: every line of v1 is now mapped to its line in v2, or marked deleted (-1), so `lm.py` and `compare.py` run end to end. (#14, @techo-anant)
 
+### Fixed
+
+- `compare.py` now prints a clear error and stops when the dataset folder is missing, has no answer files, or has a missing or broken file, instead of printing nothing or a traceback. (#PR, @techo-anant)
+
 ## [0.1.0] - 2026-11-02
 
 ### Added

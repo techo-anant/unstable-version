@@ -72,10 +72,14 @@ uv run python lm.py <v1> <v2> <out_dir>        # or: ./lm.sh <v1> <v2> <out_dir>
 
 uv run python compare.py data/raw/eclipseTest  # optional: --out <folder>
 # → writes one XML per test/version to data/processed/, then prints:
-#   SaveManager       33.3%
+#   ASTResolving      77.8%
 #   ...
-#   Average           30.6%
+#   Average           77.3%
 ```
+
+`compare.py` stops with `error: ...` and exit code 1 (no score) if the dataset folder is missing,
+has no `.xml` answer files, an answer `.xml` can't be read, or a version's `.java` file is missing.
+It stops instead of skipping the test, so a score never silently covers fewer files.
 
 **Output XML** uses the dataset's own format, so the same reader handles both:
 
