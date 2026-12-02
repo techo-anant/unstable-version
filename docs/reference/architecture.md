@@ -307,6 +307,8 @@ lm.py                      CLI: python lm.py <v1> <v2> <out_dir>
 lm.sh                      bash wrapper for lm.py
 compare.py                 evaluation: python compare.py <dataset_dir>
 scripts/tune.py            tuning: try settings on a dataset → reports/tuning-*.csv
+scripts/find_bug_introducing.py   goal 3: repo → reports/bugs.csv
+scripts/compare_baseline.py       goal 3: ours vs git-blame SZZ → comparison CSVs
 src/linemapper/
 ├── config.py              paths, similarity methods, weights, THRESHOLD, sizes
 ├── cli.py                 run(): read → LineMapper → write XML
@@ -322,14 +324,76 @@ src/linemapper/
 │   └── similarity.py
 ├── formatting/            output adapter (system)
 │   └── xml_writer.py      pairs → dataset-style XML
-└── evaluation/            scoring (system)
-    ├── dataset.py         read dataset-style XML
-    └── compare.py         run every test, score, average
+├── evaluation/            scoring (system)
+│   ├── dataset.py         read dataset-style XML
+│   └── compare.py         run every test, score, average
+└── bug_tracking/          goal 3: bug-introducing commits (see section 6)
+    ├── models.py          FixCommit, BuggyLine, BugResult
+    ├── repo.py            git access (PyDriller)
+    ├── fix_finder.py      fix commits
+    ├── changed_lines.py   buggy lines, via LineMapper
+    ├── tracer.py          walk back to the introducing commit
+    ├── report.py          → reports/bugs.csv
+    ├── baseline.py        git-blame SZZ (PyDriller)
+    └── compare_baseline.py ours vs baseline
 ```
 
 ---
 
-## 6. Not covered yet
+## 6. Goal 3: bug-introducing commits (in progress)
+
+Find the commits that introduced bugs by following buggy lines back through history with our
+line mapping, and compare the result with the standard method (SZZ with `git blame`).
+The code lives in `src/linemapper/bug_tracking/`. The package structure, the shared data
+shapes and the settings are in place; the other modules are stubs that raise
+`NotImplementedError` until their owner fills them in.
+
+```
+MINING        (A)  repo → commits → keyword + noise filters → fix commits
+BUGGY LINES   (B)  LineMapper(before_fix, after_fix) → changed lines in before_fix
+TRACE BACK    (B)  walk older versions with LineMapper → bug-introducing commit
+REPORT        (A)  results → reports/bugs.csv
+BASELINE      (C)  PyDriller git-blame SZZ on the same fixes
+COMPARISON    (C)  ours vs baseline → agreement % + disagreements.csv
+```
+
+| File | Owner | What it does |
+|---|---|---|
+| `models.py` | A (approved by B, C) | `FixCommit`, `BuggyLine`, `BugResult`: the shapes every part uses |
+| `repo.py` | A | open/clone a repo, a file at a commit, a file's history (PyDriller) |
+| `fix_finder.py` | A | `find_fix_commits()`: keyword filter + noise filters |
+| `changed_lines.py` | B | `buggy_lines()`: lines a fix changed or deleted, via `LineMapper` |
+| `tracer.py` | B | `trace()`: walk back to the bug-introducing commit |
+| `report.py` | A | `write_bugs_csv()` → `reports/bugs.csv` |
+| `baseline.py` | C | `blame_szz()`: git-blame SZZ on the same fixes → `reports/baseline.csv` |
+| `compare_baseline.py` | C | `compare()`: agree / overlap / disagree / ours only / baseline only |
+| `scripts/find_bug_introducing.py` | A | CLI: `<repo-url-or-path>` → `reports/bugs.csv` |
+| `scripts/compare_baseline.py` | C | CLI: `<repo-path> --ours reports/bugs.csv` → comparison CSVs |
+
+Shared rules:
+
+- Line numbers start at **1**; `-1` means deleted. Dates are ISO strings.
+- Files are read like `lm.py`: newline removed, nothing else changed.
+- Only `repo.py` and `baseline.py` import PyDriller. PyDriller is added in its own
+  `build:` pull request once the team agrees (`uv add pydriller`).
+- `reports/bugs.csv` columns (`report.BUGS_CSV_COLUMNS`): `fix_hash, fix_date, file, line_no,
+  text, introducing_hash, introducing_date, steps_back`. Changing them needs A and C to agree.
+- Settings in `config.py`:
+
+  | Name | Value | Note |
+  |------|-------|------|
+  | `BUG_KEYWORDS` | `("fix", "bug", "defect", "fixes #", "closes #", "resolves #")` | a commit is a fix if its message contains one |
+  | `CODE_EXTENSIONS` | `(".java",)` | only these files count as code |
+  | `MAX_FILES_PER_FIX` | 10 | fixes touching more code files are skipped as noise |
+  | `MAX_HISTORY_DEPTH` | 200 | most versions walked back for one file |
+
+Comparison cases, for each `(fix_hash, file)` (`compare_baseline.CASES`): **agree** (same set of
+introducing commits), **overlap** (some in common), **disagree** (none in common),
+**ours only**, **baseline only**. Our method is expected to do better where `git blame` is weak:
+lines that were moved or only reformatted after the bug was introduced.
+
+---
+
+## 7. Not covered yet
 
 - **Dataset creation** (goal 2): on the board as a heading only. Design to come.
-- **Bug-introducing vs bug-fix changes** (goal 3): not designed yet.
