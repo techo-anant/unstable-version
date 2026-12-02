@@ -374,8 +374,8 @@ Shared rules:
 
 - Line numbers start at **1**; `-1` means deleted. Dates are ISO strings.
 - Files are read like `lm.py`: newline removed, nothing else changed.
-- Only `repo.py` and `baseline.py` import PyDriller. PyDriller is added in its own
-  `build:` pull request once the team agrees (`uv add pydriller`).
+- Only `repo.py` and `baseline.py` import PyDriller (a project dependency; it needs `git`
+  installed, which it already is for working on the repo).
 - `reports/bugs.csv` columns (`report.BUGS_CSV_COLUMNS`): `fix_hash, fix_date, file, line_no,
   text, introducing_hash, introducing_date, steps_back`. Changing them needs A and C to agree.
 - Settings in `config.py`:
