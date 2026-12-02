@@ -22,7 +22,7 @@ How to add an entry:
 - Git-blame SZZ baseline for goal 3: for each bug-fix commit, finds the commits that last touched the lines it changed, and saves them to `reports/baseline.csv`. (#21, @techo-anant)
 - `scripts/compare_baseline.py` compares our bug-introducing commits with the git-blame baseline: prints how often they agree, overlap or differ, and saves `reports/comparison.csv` and `reports/disagreements.csv` for manual checking. (#22, @techo-anant)
 - Finding the lines a bug fix deleted or edited, from a line mapping of the file before and after the fix; blank and comment lines are skipped the same way as in the git-blame baseline. (#24, @dignesh1207)
-- Bug-fix commits are now found in a git repo (by keyword, skipping merges and commits that touch no code or too much code), and goal 3 can read any file at any commit and follow a file's history back through renames. (@MarkeKy)
+- Bug-fix commits are now found in a git repo (by keyword, skipping merges and commits that touch no code or too much code), and goal 3 can read any file at any commit and follow a file's history back through renames. (#26, @MarkeKy)
 
 ## [0.2.0] - 2026-12-01
 
