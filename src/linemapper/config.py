@@ -37,3 +37,15 @@ MAX_JOIN_LINES = 8
 # Joined lines count as a match only if their content similarity reaches this.
 # Real merges score close to 1; lower values add matches nobody can check.
 JOIN_THRESHOLD = 0.8
+
+# ---------------------------------------------------------------
+# Goal 3: bug-introducing commits (bug_tracking/)
+# ---------------------------------------------------------------
+# A commit is a bug fix if its message contains one of these (case-insensitive).
+BUG_KEYWORDS = ("fix", "bug", "defect", "fixes #", "closes #", "resolves #")
+# Only these files count as code; others in a fix commit are ignored.
+CODE_EXTENSIONS = (".java",)
+# Fix commits touching more code files than this are skipped as noise.
+MAX_FILES_PER_FIX = 10
+# Most versions walked back (and most commits read) for one file's history.
+MAX_HISTORY_DEPTH = 200

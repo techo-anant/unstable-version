@@ -21,7 +21,8 @@ unstable-version/
 │       ├── preprocessing/     # input adapter: raw → processed input
 │       ├── mapping/           # the line-mapping algorithm
 │       ├── formatting/        # output adapter: index pairs → file.xml
-│       └── evaluation/        # scoring against the dataset
+│       ├── evaluation/        # scoring against the dataset
+│       └── bug_tracking/      # goal 3: bug-introducing commits
 │
 ├── notebooks/                 ← exploration and experiments
 │   ├── 01-ab-initial-exploration.ipynb
@@ -80,6 +81,7 @@ Notebooks, tests, data, and scripts live **next to** `src/`, not inside it.
 - **`mapping/`**: the core logic. Takes clean input, returns pairs of `(idx_v1, idx_v2)`. Knows nothing about files or XML.
 - **`formatting/`**: turns those pairs into the output format (`file.xml`). The only place that knows the XML layout.
 - **`evaluation/`**: loads the given dataset and compares our output with the expected result.
+- **`bug_tracking/`**: goal 3. Finds bug-fix commits, follows the lines they changed back to the commit that introduced them, and compares that with `git blame`. Who owns which file is in [architecture.md](../reference/architecture.md), section 6.
 
 The step-by-step algorithm is in [architecture.md](../reference/architecture.md).
 
