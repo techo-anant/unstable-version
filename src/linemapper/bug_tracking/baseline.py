@@ -84,9 +84,11 @@ def write_baseline_csv(
 ) -> Path:
     """Write reports/baseline.csv: one row per (fix_hash, file, introducing_hash).
 
-    results maps fix hash -> blame_szz() output for that fix. Files where git
-    blame found nothing get no row. Rows are sorted, so the file is the same
-    on every run.
+    results maps fix hash -> blame_szz() output for that fix. A file where git
+    blame found nothing gets one row with an empty introducing_hash, so
+    read_baseline_csv() gives back exactly what was written (the comparison
+    counts those files as "agree" when we found nothing either). Rows are
+    sorted, so the file is the same on every run.
     """
     out = Path(out)
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -94,10 +96,27 @@ def write_baseline_csv(
         (fix_hash, file, introducing)
         for fix_hash, files in results.items()
         for file, hashes in files.items()
-        for introducing in hashes
+        for introducing in (hashes or {""})
     )
     with out.open("w", newline="") as handle:
         writer = csv.writer(handle, lineterminator="\n")
         writer.writerow(BASELINE_CSV_COLUMNS)
         writer.writerows(rows)
     return out
+
+
+def read_baseline_csv(path: str | Path) -> dict[str, dict[str, set[str]]]:
+    """Read reports/baseline.csv back: fix hash -> file -> introducing hashes.
+
+    A row with an empty introducing_hash means git blame found nothing for
+    that file: it reads back as an empty set.
+    """
+    results: dict[str, dict[str, set[str]]] = {}
+    with Path(path).open(newline="") as handle:
+        for row in csv.DictReader(handle):
+            hashes = results.setdefault(row["fix_hash"], {}).setdefault(
+                row["file"], set()
+            )
+            if row["introducing_hash"]:
+                hashes.add(row["introducing_hash"])
+    return results

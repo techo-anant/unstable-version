@@ -366,9 +366,9 @@ COMPARISON    (C)  ours vs baseline → agreement % + disagreements.csv
 | `tracer.py` | B | `trace()`: walk back to the bug-introducing commit |
 | `report.py` | A | `write_bugs_csv()` → `reports/bugs.csv` |
 | `baseline.py` | C | `blame_szz()` / `blame_all()`: git-blame SZZ on the same fixes; `write_baseline_csv()` → `reports/baseline.csv` (done) |
-| `compare_baseline.py` | C | `compare()`: agree / overlap / disagree / ours only / baseline only |
+| `compare_baseline.py` | C | `compare()`: agree / overlap / disagree / ours only / baseline only; writes `comparison.csv`, `disagreements.csv` (done) |
 | `scripts/find_bug_introducing.py` | A | CLI: `<repo-url-or-path>` → `reports/bugs.csv` |
-| `scripts/compare_baseline.py` | C | CLI: `<repo-path> --ours reports/bugs.csv` → comparison CSVs |
+| `scripts/compare_baseline.py` | C | CLI: `<repo-path>` (runs the baseline) or `--baseline-csv` (reuses a saved one), `--ours reports/bugs.csv` → prints counts + agreement %, writes the CSVs (done) |
 
 Shared rules:
 
@@ -393,12 +393,36 @@ comment lines, and runs `git blame -w` (whitespace ignored) on the fix's first p
 only the files in `fix.files`, so both methods see the same input. `blame_szz()` returns every
 file in `fix.files`, spelled the same way (so it matches `reports/bugs.csv`); an empty set means
 git blame found nothing (e.g. the fix only added lines). `reports/baseline.csv` has one row per
-`(fix_hash, file, introducing_hash)`, sorted; files with nothing found get no row.
+`(fix_hash, file, introducing_hash)`, sorted; a file where git blame found nothing gets one row
+with an empty `introducing_hash`, so a saved baseline reads back exactly (`read_baseline_csv()`)
+and gives the same comparison as running it live.
 
-Comparison cases, for each `(fix_hash, file)` (`compare_baseline.CASES`): **agree** (same set of
-introducing commits), **overlap** (some in common), **disagree** (none in common),
-**ours only**, **baseline only**. Our method is expected to do better where `git blame` is weak:
-lines that were moved or only reformatted after the bug was introduced.
+**The comparison (`compare_baseline.py`)** looks at every `(fix_hash, file)` pair found by either
+side. Our set is the distinct `introducing_hash` values in `reports/bugs.csv` for that pair
+(untraced lines, with an empty `introducing_hash`, add nothing); a side without the pair counts as
+an empty set. Each pair gets one case (`compare_baseline.CASES`):
+
+| Case | Meaning |
+|---|---|
+| **agree** | our set == baseline set, **including both empty** (see the decision below) |
+| **overlap** | some commits in common, not all |
+| **disagree** | no commits in common |
+| **ours only** | we found something, the baseline found nothing |
+| **baseline only** | the baseline found something, we found nothing |
+
+Agreement % = agree ÷ all pairs. `reports/comparison.csv` lists every pair (both sets, and our
+buggy line numbers); `reports/disagreements.csv` lists every pair except **agree**, with an empty
+`manual_check` column to fill in (`ours`, `baseline`, `both wrong`, `unclear`).
+
+> **Decision (team plan, confirmed by C):** when neither method finds an introducing commit
+> for a pair (e.g. the fix only added lines), it counts as **agree**, because the two sets are
+> equal. The alternative was a separate "neither" case left out of the %. Keep this in mind when
+> reading the agreement %: it includes pairs where neither side found anything, so report how
+> many of those there are next to it (they are the **agree** rows with both sets empty in
+> `comparison.csv`).
+
+Our method is expected to do better where `git blame` is weak: lines that were moved or only
+reformatted after the bug was introduced.
 
 ---
 
