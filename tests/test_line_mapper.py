@@ -3,7 +3,7 @@
 import pytest
 
 from linemapper import config
-from linemapper.mapping.line_mapper import LineMapper
+from linemapper.mapping.line_mapper import LineMapper, choose_pairs
 from linemapper.mapping.similarity import CONTENT, CONTEXT
 
 OLD = [
@@ -101,3 +101,29 @@ def test_unknown_method_name_is_rejected():
         LineMapper(OLD, OLD, content="nope")
     with pytest.raises(ValueError, match="unknown context method"):
         LineMapper(OLD, OLD, context="nope")
+
+
+def test_score_then_choose_matches_map(monkeypatch):
+    new = list(OLD)
+    new[1] = "    int count = 1;"
+    new[4] = "        total += x;"
+    for threshold in (0.0, 0.45, 0.9):
+        monkeypatch.setattr(config, "THRESHOLD", threshold)
+        mapper = LineMapper(OLD, new)
+        chosen = choose_pairs(
+            mapper.score_pairs(),
+            config.CONTENT_WEIGHT,
+            config.CONTEXT_WEIGHT,
+            threshold,
+        )
+        assert chosen == mapper.map()
+
+
+def test_score_pairs_does_not_depend_on_weights_or_threshold(monkeypatch):
+    new = list(OLD)
+    new[4] = "        count -= x;"
+    before = LineMapper(OLD, new).score_pairs()
+    monkeypatch.setattr(config, "THRESHOLD", 0.99)
+    monkeypatch.setattr(config, "CONTENT_WEIGHT", 0.1)
+    monkeypatch.setattr(config, "CONTEXT_WEIGHT", 0.9)
+    assert LineMapper(OLD, new).score_pairs() == before
