@@ -2,7 +2,7 @@
 
 How the repository is organized, what goes where, and how the pieces work together.
 
-> Our package is `linemapper`. The system is written; the algorithm is in progress
+> Our package is `linemapper`. The system and the algorithm are written; tuning is next
 > (see the status note in [architecture.md](../reference/architecture.md), which also shows how the pieces connect).
 
 ---
