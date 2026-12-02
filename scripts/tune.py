@@ -231,7 +231,7 @@ def write_csv(rows: list[dict], out: Path, dataset_dir: Path) -> None:
     columns = [*head, *MISTAKES, *tests, *run_info]
     out.parent.mkdir(parents=True, exist_ok=True)
     with out.open("w", newline="") as file:
-        writer = csv.DictWriter(file, fieldnames=columns)
+        writer = csv.DictWriter(file, fieldnames=columns, lineterminator="\n")
         writer.writeheader()
         for row in rows:
             writer.writerow({**row, **run_info})
