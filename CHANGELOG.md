@@ -31,8 +31,8 @@ How to add an entry:
 - N-gram context similarity, which also takes the order of the surrounding code into account and can be chosen by name. (#13, @MarkeKy)
 - Full line mapping with `LineMapper`: every line of v1 is now mapped to its line in v2, or marked deleted (-1), so `lm.py` and `compare.py` run end to end. (#14, @techo-anant)
 - `scripts/tune.py` tries every similarity method, weight, threshold and size on a dataset and saves all settings and results as CSV in `reports/`. (#16, @techo-anant)
-- Lines merged into one (or one line split into several) between versions are now matched, so a statement reformatted across several lines is no longer reported as deleted. Average score on `eclipseTest`: 82.8% to 87.2%. (#PR, @techo-anant)
-- `scripts/tune.py joins` tunes the merged-and-split-line settings. (#PR, @techo-anant)
+- Lines merged into one (or one line split into several) between versions are now matched, so a statement reformatted across several lines is no longer reported as deleted. Average score on `eclipseTest`: 82.8% to 87.2%. (#17, @techo-anant)
+- `scripts/tune.py joins` tunes the merged-and-split-line settings. (#17, @techo-anant)
 
 ### Changed
 
