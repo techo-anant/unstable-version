@@ -30,6 +30,11 @@ How to add an entry:
 - Each changed line is compared only with the most similar new lines (top-k by SimHash), which keeps matching fast. (#12, @MarkeKy)
 - N-gram context similarity, which also takes the order of the surrounding code into account and can be chosen by name. (#13, @MarkeKy)
 - Full line mapping with `LineMapper`: every line of v1 is now mapped to its line in v2, or marked deleted (-1), so `lm.py` and `compare.py` run end to end. (#14, @techo-anant)
+- `scripts/tune.py` tries every similarity method, weight, threshold and size on a dataset and saves all settings and results as CSV in `reports/`. (#PR, @techo-anant)
+
+### Changed
+
+- Default settings are now tuned on `eclipseTest`: n-gram context similarity instead of cosine and a match threshold of 0.55 instead of 0.45, raising the average score from 77.3% to 82.8%. (#PR, @techo-anant)
 
 ### Fixed
 

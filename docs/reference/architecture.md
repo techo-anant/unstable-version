@@ -4,8 +4,9 @@ How the line-mapping tool is put together, as agreed at the team whiteboard sess
 Photos of the original board are in [images/](images/).
 
 > **Status:** the system and the full algorithm (steps 0–5, run by `LineMapper`) are implemented and tested.
-> With the starting values from `config.py`, `compare.py data/raw/eclipseTest` scores **77.3%** on average.
-> Next: compare content × context combinations and tune the settings.
+> The settings are tuned (see [Tuning results](#tuning-results)): `compare.py data/raw/eclipseTest`
+> scores **82.8%** on average, up from 77.3% with the LHDiff starting values.
+> Next: look at the remaining mistakes (most are lines wrongly reported as deleted).
 
 ---
 
@@ -74,7 +75,7 @@ uv run python compare.py data/raw/eclipseTest  # optional: --out <folder>
 # → writes one XML per test/version to data/processed/, then prints:
 #   ASTResolving      77.8%
 #   ...
-#   Average           77.3%
+#   Average           82.8%
 ```
 
 `compare.py` stops with `error: ...` and exit code 1 (no score) if the dataset folder is missing,
@@ -120,9 +121,10 @@ Run inside the `LineMapper` class (`mapping/line_mapper.py`), in this order:
 
 - **content_sim**: how similar the line itself is. Methods in `CONTENT`: `levenshtein` (default),
   `damerau_levenshtein`, `lcs`, `difflib`.
-- **context_sim**: how similar the surrounding lines are. Methods in `CONTEXT`: `cosine` (default,
-  token counts, order ignored) and `ngram` (counts of `NGRAM_SIZE` consecutive tokens, with a
-  line-end marker after each line, so token and line order count); `embeddings` is planned.
+- **context_sim**: how similar the surrounding lines are. Methods in `CONTEXT`: `ngram` (default:
+  counts of `NGRAM_SIZE` consecutive tokens, with a line-end marker after each line, so token
+  and line order count) and `cosine` (token counts, order ignored). `embeddings` was considered
+  and put on hold: context only moves the score by a few points, and it would add PyTorch.
   Build a line's context with `context_lines(lines, i)`:
   up to `CONTEXT_WINDOW` non-blank lines above and below line `i`, not the line itself, from the
   whole sanitized file. Blank lines are skipped and don't count toward the window.
@@ -130,26 +132,25 @@ Run inside the `LineMapper` class (`mapping/line_mapper.py`), in this order:
 Each kind can have several methods. `similarity.py` lists them by name in two tables,
 `CONTENT` and `CONTEXT`, and `LineMapper(old, new, content="...", context="...")` picks
 one of each. Without those arguments it uses the defaults from `config.py`.
-To choose, run every content × context combination through `evaluate()` and compare
-the scores, then tune the winner.
+`scripts/tune.py` compares them all (see [Tuning results](#tuning-results)).
 
-### Starting values (in `config.py`)
+### Settings (in `config.py`)
 
-From the LHDiff paper (Asaduzzaman et al., ICSM 2013):
+Started from the LHDiff paper (Asaduzzaman et al., ICSM 2013), then tuned on `eclipseTest`:
 
-| Name | Value | Note |
-|------|-------|------|
-| `CONTENT_METHOD` | `"levenshtein"` | default content_sim method |
-| `CONTEXT_METHOD` | `"cosine"` | default context_sim method |
-| `CONTENT_WEIGHT` | 0.6 | weight of content_sim |
-| `CONTEXT_WEIGHT` | 0.4 | weight of context_sim; the two weights must add up to 1 |
-| `THRESHOLD` | 0.45 | minimum combined score to accept a match |
-| `CONTEXT_WINDOW` | 4 | lines above and below that make up a line's context |
-| `NGRAM_SIZE` | 2 | tokens per n-gram for the `ngram` context method (our choice, not from LHDiff) |
-| `TOP_K` | 15 | candidates kept after SimHash |
+| Name | LHDiff start | Tuned (current) | Note |
+|------|--------------|-----------------|------|
+| `CONTENT_METHOD` | `"levenshtein"` | `"levenshtein"` | default content_sim method |
+| `CONTEXT_METHOD` | `"cosine"` | **`"ngram"`** | default context_sim method |
+| `CONTENT_WEIGHT` | 0.6 | 0.6 | weight of content_sim |
+| `CONTEXT_WEIGHT` | 0.4 | 0.4 | weight of context_sim; the two weights must add up to 1 |
+| `THRESHOLD` | 0.45 | **0.55** | minimum combined score to accept a match |
+| `CONTEXT_WINDOW` | 4 | 4 | lines above and below that make up a line's context |
+| `NGRAM_SIZE` | 2 | 2 | tokens per n-gram for `ngram` (our choice, not from LHDiff) |
+| `TOP_K` | 15 | 15 | candidates kept after SimHash |
 
-These are starting points. Tune them using the evaluation score.
 Always import them from `config.py`; never type the numbers into the algorithm.
+After changing the algorithm, re-run `scripts/tune.py`: the best settings may move.
 
 ### Choosing methods and tuning
 
@@ -161,6 +162,68 @@ Team decisions:
 3. **Tune on `eclipseTest`**, and keep our own 25-file dataset (goal 2) for the final score only,
    so the final number isn't measured on the data we tuned on.
 4. **No GPU needed.** If runs get slow, switch the distances to `rapidfuzz` and run files in parallel.
+
+### Tuning results
+
+Run with `scripts/tune.py`, which scores each method pair once (`LineMapper.score_pairs()`) and
+applies every weight and threshold with `choose_pairs()`, the same code `map()` uses, so its
+numbers match `compare.py` exactly. Every row of the CSVs holds all settings, the score, mistakes
+by kind, the score of each test, and the dataset and git commit it ran on.
+
+```bash
+uv run python scripts/tune.py methods data/raw/eclipseTest     # → reports/tuning-methods.csv
+uv run python scripts/tune.py sizes data/raw/eclipseTest \
+    --content levenshtein --context ngram --content-weight 0.6  # → reports/tuning-sizes.csv
+```
+
+1. **Methods, weights, threshold** (432 settings: 4 content × 2 context methods,
+   `CONTENT_WEIGHT` 0.5–1.0, `THRESHOLD` 0.30–0.70):
+   - `ngram` beat `cosine` with every content method, by about 1.5–2 points.
+   - `THRESHOLD` mattered most. With `levenshtein` + `ngram` at 0.6 / 0.4:
+
+     | `THRESHOLD` | 0.45 | 0.50 | **0.55** | 0.60 | 0.65 | 0.70 |
+     |---|---|---|---|---|---|---|
+     | Average | 81.0 | 82.6 | **82.8** | 82.1 | 79.5 | 74.2 |
+
+   - Weights from 0.5 to 0.7 score about the same, so the LHDiff 0.6 / 0.4 stays.
+   - `damerau_levenshtein` gave exactly the same results as `levenshtein` on all 432 settings
+     (no swapped neighbouring characters in this dataset), so the simpler, faster one stays.
+2. **Sizes** around the winner (`TOP_K` 5/10/15/25 × `CONTEXT_WINDOW` 2/4/6 × `NGRAM_SIZE` 2/3):
+   `CONTEXT_WINDOW` 4 is clearly best; `NGRAM_SIZE` 2 and 3 tie. `TOP_K` 25 scores 83.2%,
+   about one line more than 15, which is within noise on this dataset, so 15 stays.
+
+We picked the setting with the best *neighbourhood average* (the mean of it and its neighbours one
+step away), so it isn't a lone peak. `eclipseTest` has only 298 scored lines (one line ≈ 0.3%),
+so small differences are noise.
+
+| Mistakes (of 298 lines) | LHDiff start | Tuned |
+|---|---|---|
+| Correct | 242 | **255** |
+| Deleted line, but we matched it (*spurious*) | 23 | 8 |
+| Matched to the wrong line (*change*) | 14 | 10 |
+| Line still exists, but we said deleted (*eliminate*) | 19 | 25 |
+
+### Comparison with published results
+
+The LHDiff paper (Table II) reports results on the Eclipse benchmark (Williams and Spacco),
+which appears to be the same benchmark as our `eclipseTest`. The paper counts correct lines over
+all lines, so our number below is 255 / 298, not the per-file average `compare.py` prints:
+
+| Tool | Correct |
+|---|---|
+| diff | 41.0% |
+| Git | 45.3% |
+| W_BESTI_LINE (Reiss) | 52.6% |
+| ldiff (best setting) | 72.4% |
+| SDiff (best setting, Java syntax tree) | 74.1% |
+| LHDiff | 82.8% |
+| **Ours, tuned** | **85.6%** |
+
+Our mistakes split like LHDiff's (*change* / *spurious* / *eliminate*: theirs 22.5 / 20 / 57.5%,
+ours 23 / 19 / 58%). Not a strictly fair comparison: the paper fixed some wrong answers in the
+benchmark and scored 232 lines (we score 298), and we tuned on this data. Call it *comparable to
+LHDiff*; the fair number will come from our own dataset (goal 2). LHDiff also detects lines split
+into two, which we don't yet.
 
 ### Notes on `LineMapper`
 
@@ -185,13 +248,14 @@ Mapping a file to itself must map every line to the same line (`1 → 1, 2 → 2
 lm.py                      CLI: python lm.py <v1> <v2> <out_dir>
 lm.sh                      bash wrapper for lm.py
 compare.py                 evaluation: python compare.py <dataset_dir>
+scripts/tune.py            tuning: try settings on a dataset → reports/tuning-*.csv
 src/linemapper/
 ├── config.py              paths, similarity methods, weights, THRESHOLD, sizes
 ├── cli.py                 run(): read → LineMapper → write XML
 ├── preprocessing/         input adapter (system)
 │   └── read.py            file → list of lines
 ├── mapping/               the algorithm
-│   ├── line_mapper.py     LineMapper class (runs the steps)
+│   ├── line_mapper.py     LineMapper class (runs the steps); score_pairs() + choose_pairs()
 │   ├── sanitize.py
 │   ├── unix_diff.py
 │   ├── simhash.py
