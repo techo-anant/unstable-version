@@ -4,9 +4,9 @@ How the line-mapping tool is put together, as agreed at the team whiteboard sess
 Photos of the original board are in [images/](images/).
 
 > **Status:** the system (everything except the algorithm) is implemented and tested.
-> In the algorithm (`mapping/`), steps 0–2 and step 4 are done:
-> `sanitize.py`, `unix_diff.py`, `simhash.py`, and the `CONTENT` and `CONTEXT` methods in `similarity.py`.
-> Still to do: `candidates.py` (step 3) and the `LineMapper` class.
+> In the algorithm (`mapping/`), steps 0–4 are done:
+> `sanitize.py`, `unix_diff.py`, `simhash.py`, `candidates.py`, and the `CONTENT` and `CONTEXT` methods in `similarity.py`.
+> Still to do: the `LineMapper` class.
 > Until `LineMapper` exists, `lm.py` and `compare.py` stop with `cannot import name 'LineMapper'`.
 
 ---
@@ -112,7 +112,7 @@ Run inside the `LineMapper` class (`mapping/line_mapper.py`), in this order:
 | 0 | `mapping/sanitize.py` | Sanitize both versions: collapse whitespace runs to one space, strip the ends, lowercase. Never adds or removes lines, so line numbers stay valid |
 | 1 | `mapping/unix_diff.py` | Unix diff matches unchanged lines. Only the **leftover** lines go on |
 | 2 | `mapping/simhash.py` | 64-bit SimHash fingerprint for each leftover line (`simhash()`), compared with `hamming_distance()` |
-| 3 | `mapping/candidates.py` | Keep the **top-k** (`TOP_K` = 15) candidates in the new version with the smallest Hamming distance to each old line |
+| 3 | `mapping/candidates.py` | Keep the **top-k** (`TOP_K` = 15) candidates in the new version with the smallest Hamming distance to each old line (`top_k_candidates()`, `all_candidates()`). Ties go to new lines closest to the old line's position. Blank lines all have fingerprint 0, so `LineMapper` decides whether they take part |
 | 4 | `mapping/similarity.py` | Score each candidate: `combined = CONTENT_WEIGHT × content_sim + CONTEXT_WEIGHT × context_sim` |
 | 5 | `mapping/line_mapper.py` | Accept the best candidate if `combined ≥ THRESHOLD`, otherwise the line is unmapped |
 
