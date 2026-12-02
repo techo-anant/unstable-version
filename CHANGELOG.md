@@ -29,7 +29,7 @@ How to add an entry:
 - Cosine context similarity, which compares the lines around a line and can be chosen by name. (#11, @MarkeKy)
 - Each changed line is compared only with the most similar new lines (top-k by SimHash), which keeps matching fast. (#12, @MarkeKy)
 - N-gram context similarity, which also takes the order of the surrounding code into account and can be chosen by name. (#13, @MarkeKy)
-- Full line mapping with `LineMapper`: every line of v1 is now mapped to its line in v2, or marked deleted (-1), so `lm.py` and `compare.py` run end to end. (#PR, @techo-anant)
+- Full line mapping with `LineMapper`: every line of v1 is now mapped to its line in v2, or marked deleted (-1), so `lm.py` and `compare.py` run end to end. (#14, @techo-anant)
 
 ## [0.1.0] - 2026-11-02
 
