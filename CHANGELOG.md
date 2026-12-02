@@ -20,6 +20,7 @@ How to add an entry:
 ### Added
 
 - Git-blame SZZ baseline for goal 3: for each bug-fix commit, finds the commits that last touched the lines it changed, and saves them to `reports/baseline.csv`. (#21, @techo-anant)
+- `scripts/compare_baseline.py` compares our bug-introducing commits with the git-blame baseline: prints how often they agree, overlap or differ, and saves `reports/comparison.csv` and `reports/disagreements.csv` for manual checking. (#22, @techo-anant)
 
 ## [0.2.0] - 2026-12-01
 

@@ -130,6 +130,7 @@ def test_blame_all_matches_blame_szz(repo):
 
 
 def test_write_baseline_csv_one_sorted_row_per_commit(tmp_path):
+    # C.java: nothing found -> one row with an empty introducing_hash
     results = {
         "f2": {"B.java": {"c3"}},
         "f1": {"A.java": {"c2", "c1"}, "C.java": set()},
@@ -139,6 +140,7 @@ def test_write_baseline_csv_one_sorted_row_per_commit(tmp_path):
         ",".join(BASELINE_CSV_COLUMNS),
         "f1,A.java,c1",
         "f1,A.java,c2",
+        "f1,C.java,",
         "f2,B.java,c3",
     ]
     assert b"\r" not in out.read_bytes()
