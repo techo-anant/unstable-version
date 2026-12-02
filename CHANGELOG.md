@@ -17,6 +17,8 @@ How to add an entry:
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-01
+
 ### Added
 
 - Unchanged lines between two file versions are now matched exactly before the fuzzy matching steps. (#6, @MarkeKy)
@@ -48,5 +50,6 @@ How to add an entry:
 
 - Initial project setup. (@techo-anant)
 
-[Unreleased]: https://github.com/techo-anant/unstable-version/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/techo-anant/unstable-version/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/techo-anant/unstable-version/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/techo-anant/unstable-version/releases/tag/v0.1.0

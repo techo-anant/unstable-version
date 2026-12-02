@@ -1,6 +1,6 @@
 [project]
 name = "unstable-version"
-version = "0.1.0"
+version = "0.2.0"
 description = "Track which lines of an old file version match the new version. COMP-3110 course project."
 readme = "README.md"
 requires-python = ">=3.13"
