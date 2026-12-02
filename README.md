@@ -92,6 +92,7 @@ dataset's answers (`ORIG="104" NEW="103"`), not from our code.
 | Update after `git pull` | `uv sync`                  |
 | Map lines of two files  | `uv run python lm.py <v1> <v2> <out_dir>` |
 | Evaluate on a dataset   | `uv run python compare.py data/raw/eclipseTest` |
+| Tune the settings       | `uv run python scripts/tune.py methods data/raw/eclipseTest` |
 | Run tests               | `uv run pytest`            |
 | Run any script          | `uv run python <file>.py`  |
 | Add a package           | `uv add <package>`         |
