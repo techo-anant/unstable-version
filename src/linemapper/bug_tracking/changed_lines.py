@@ -7,6 +7,7 @@ were deleted (-1) or whose text changed.
 from collections.abc import Iterable, Sequence
 
 from linemapper.bug_tracking.models import BuggyLine, FixCommit
+from linemapper.mapping.line_mapper import LineMapper
 from linemapper.mapping.sanitize import sanitize_line
 
 # Same rule as PyDriller's _useless_line, which the git-blame baseline uses, so both
@@ -40,10 +41,16 @@ def buggy_from_pairs(
     return buggy
 
 
-# TODO: buggy_lines will wrap buggy_from_pairs: run LineMapper(before, after).map()
-# and turn each result into a BuggyLine for the fix and file.
 def buggy_lines(
     fix: FixCommit, file: str, before: list[str], after: list[str]
 ) -> list[BuggyLine]:
-    """Changed or deleted lines of one file, numbered in the version before the fix."""
-    raise NotImplementedError("changed_lines.buggy_lines is not implemented yet")
+    """Changed or deleted lines of one file, numbered in the version before the fix.
+
+    before / after are the file's lines just before and after the fix, read like
+    lm.py (newline removed, nothing else changed).
+    """
+    pairs = LineMapper(before, after).map()
+    return [
+        BuggyLine(fix.hash, file, line_no, text)
+        for line_no, text in buggy_from_pairs(pairs, before, after)
+    ]
