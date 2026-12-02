@@ -1,4 +1,4 @@
-"""Compare our results with the git-blame baseline. Owner: C.
+"""Compare our results with the git-blame baseline.
 
     uv run python scripts/compare_baseline.py <repo-path> --ours reports/bugs.csv
     uv run python scripts/compare_baseline.py --baseline-csv reports/baseline.csv

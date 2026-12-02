@@ -1,4 +1,4 @@
-"""Compare our bug-introducing commits with the git-blame baseline. Owner: C.
+"""Compare our bug-introducing commits with the git-blame baseline.
 
 For each (fix_hash, file), our set is the distinct introducing_hash values in
 reports/bugs.csv (untraced lines, with an empty introducing_hash, add nothing);
