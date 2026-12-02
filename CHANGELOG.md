@@ -33,7 +33,7 @@ How to add an entry:
 
 ### Fixed
 
-- `compare.py` now prints a clear error and stops when the dataset folder is missing, has no answer files, or has a missing or broken file, instead of printing nothing or a traceback. (#PR, @techo-anant)
+- `compare.py` now prints a clear error and stops when the dataset folder is missing, has no answer files, or has a missing or broken file, instead of printing nothing or a traceback. (#15, @techo-anant)
 
 ## [0.1.0] - 2026-11-02
 
