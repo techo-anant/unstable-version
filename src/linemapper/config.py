@@ -20,5 +20,7 @@ CONTEXT_WEIGHT = 0.4
 THRESHOLD = 0.45
 # Lines above and below a line that make up its context (for context_sim).
 CONTEXT_WINDOW = 4
+# Tokens per n-gram for the "ngram" context method (2 = pairs of tokens).
+NGRAM_SIZE = 2
 # How many SimHash-nearest candidates to score for each leftover line.
 TOP_K = 15

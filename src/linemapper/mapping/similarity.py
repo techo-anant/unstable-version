@@ -13,8 +13,9 @@ Content methods expect sanitized lines. The distance-based ones are scored as
 
 A context is the list of lines around a line, built with context_lines(): up to
 config.CONTEXT_WINDOW non-blank lines above and below it, not the line itself.
-Context methods treat it as a bag of tokens (simhash.tokenize), so token order
-and line breaks don't matter.
+Context methods split it into tokens with simhash.tokenize. "cosine" treats the
+context as a bag of tokens, so order doesn't matter; "ngram" compares runs of
+config.NGRAM_SIZE consecutive tokens, so token and line order count.
 """
 
 import math
@@ -151,14 +152,17 @@ CONTENT: dict[str, Callable[[str, str], float]] = {
 
 
 def context_lines(
-    lines: Sequence[str], index: int, window: int = config.CONTEXT_WINDOW
+    lines: Sequence[str], index: int, window: int | None = None
 ) -> list[str]:
     """Up to `window` non-blank lines above and below lines[index], top to bottom.
 
     The line itself is left out, blank lines are skipped (they don't count toward
     `window`), and the context stops at the start and end of the file.
     `index` is 0-based. Pass the whole sanitized file, matched lines included.
+    `window` defaults to config.CONTEXT_WINDOW, read on every call.
     """
+    if window is None:
+        window = config.CONTEXT_WINDOW
     above: list[str] = []
     i = index - 1
     while i >= 0 and len(above) < window:
@@ -184,6 +188,44 @@ def _context_tokens(context: Sequence[str]) -> Counter[str]:
     return counts
 
 
+# Marks the end of each line in an n-gram token stream. tokenize() never returns
+# whitespace, so this can't clash with a real token.
+_LINE_END = "\n"
+
+
+def _context_ngrams(context: Sequence[str], n: int) -> Counter[tuple[str, ...]]:
+    """Count the runs of n consecutive tokens in a context.
+
+    The lines are joined top to bottom into one token stream, with a line-end
+    marker after each line, so n-grams cross line boundaries and a one-token
+    line like "}" still counts. A stream shorter than n is one n-gram.
+    """
+    stream: list[str] = []
+    for line in context:
+        stream.extend(tokenize(line))
+        stream.append(_LINE_END)
+    if not stream:
+        return Counter()
+    if len(stream) < n:
+        return Counter([tuple(stream)])
+    return Counter(tuple(stream[i : i + n]) for i in range(len(stream) - n + 1))
+
+
+def _cosine_of_counts(old_counts: Counter, new_counts: Counter) -> float:
+    """Cosine similarity of two count vectors, in [0, 1].
+
+    Both empty scores 1 (nothing differs); one empty scores 0.
+    """
+    if not old_counts and not new_counts:
+        return 1.0
+    if not old_counts or not new_counts:
+        return 0.0
+    dot = sum(count * new_counts[key] for key, count in old_counts.items())
+    norm_old = math.sqrt(sum(count * count for count in old_counts.values()))
+    norm_new = math.sqrt(sum(count * count for count in new_counts.values()))
+    return min(1.0, dot / (norm_old * norm_new))  # min() guards against rounding
+
+
 # ---------------------------------------------------------------
 # Context methods: (old_context, new_context) -> score in [0, 1]
 # ---------------------------------------------------------------
@@ -192,20 +234,24 @@ def _context_tokens(context: Sequence[str]) -> Counter[str]:
 def cosine(old_context: Sequence[str], new_context: Sequence[str]) -> float:
     """Cosine similarity of token counts; the default context method.
 
-    Two empty contexts score 1 (nothing differs); one empty context scores 0.
+    Token order doesn't matter. Two empty contexts score 1; one empty scores 0.
     """
-    old_counts = _context_tokens(old_context)
-    new_counts = _context_tokens(new_context)
-    if not old_counts and not new_counts:
-        return 1.0
-    if not old_counts or not new_counts:
-        return 0.0
-    dot = sum(count * new_counts[token] for token, count in old_counts.items())
-    norm_old = math.sqrt(sum(count * count for count in old_counts.values()))
-    norm_new = math.sqrt(sum(count * count for count in new_counts.values()))
-    return min(1.0, dot / (norm_old * norm_new))  # min() guards against rounding
+    return _cosine_of_counts(_context_tokens(old_context), _context_tokens(new_context))
+
+
+def ngram(old_context: Sequence[str], new_context: Sequence[str]) -> float:
+    """Cosine similarity of token n-gram counts (n = config.NGRAM_SIZE).
+
+    Like cosine, but compares runs of consecutive tokens, so the order of tokens
+    and of lines counts. Two empty contexts score 1; one empty scores 0.
+    """
+    n = config.NGRAM_SIZE
+    return _cosine_of_counts(
+        _context_ngrams(old_context, n), _context_ngrams(new_context, n)
+    )
 
 
 CONTEXT: dict[str, Callable[[Sequence[str], Sequence[str]], float]] = {
     "cosine": cosine,
+    "ngram": ngram,
 }
