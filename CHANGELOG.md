@@ -28,7 +28,7 @@ How to add an entry:
 - Four content similarity methods to choose from by name: Levenshtein (default), Damerau-Levenshtein, LCS, and difflib ratio. (#9, @dignesh1207)
 - Cosine context similarity, which compares the lines around a line and can be chosen by name. (#11, @MarkeKy)
 - Each changed line is compared only with the most similar new lines (top-k by SimHash), which keeps matching fast. (#12, @MarkeKy)
-- N-gram context similarity, which also takes the order of the surrounding code into account and can be chosen by name. (@MarkeKy)
+- N-gram context similarity, which also takes the order of the surrounding code into account and can be chosen by name. (#13, @MarkeKy)
 
 ## [0.1.0] - 2026-11-02
 
