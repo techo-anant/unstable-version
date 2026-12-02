@@ -3,10 +3,11 @@
 How the line-mapping tool is put together, as agreed at the team whiteboard session.
 Photos of the original board are in [images/](images/).
 
-> **Status:** the system and the full algorithm (steps 0–5, run by `LineMapper`) are implemented and tested.
+> **Status:** the system and the full algorithm (steps 0–6, run by `LineMapper`) are implemented and tested.
 > The settings are tuned (see [Tuning results](#tuning-results)): `compare.py data/raw/eclipseTest`
-> scores **82.8%** on average, up from 77.3% with the LHDiff starting values.
-> Next: look at the remaining mistakes (most are lines wrongly reported as deleted).
+> scores **87.2%** on average (77.3% with the LHDiff starting values, 82.8% after tuning,
+> 87.2% with step 6, which matches merged and split lines).
+> Next: our own 25-file dataset (goal 2), which gives the fair score.
 
 ---
 
@@ -59,7 +60,7 @@ pairs = LineMapper(old_lines, new_lines).map()
 | | Rule |
 |---|---|
 | **In** | Two `list[str]`, one string per line of v1 and v2. Only the newline is removed; nothing else is cleaned. Blank lines are `""`, spaces-only lines keep their spaces. |
-| **Out** | `list[tuple[int, int]]`: one `(old_line, new_line)` pair for **every** line of v1. |
+| **Out** | `list[tuple[int, int]]`: one `(old_line, new_line)` pair for **every** line of v1. A new line is used by at most one old line, except when several old lines were merged into one (step 6): then they all map to it, as the dataset expects. |
 | **Numbering** | Line numbers start at **1**, like the dataset. `-1` means the line was deleted. |
 | **Cleaning** | Sanitizing is the algorithm's job (`mapping/sanitize.py`), not the system's. |
 
@@ -75,7 +76,7 @@ uv run python compare.py data/raw/eclipseTest  # optional: --out <folder>
 # → writes one XML per test/version to data/processed/, then prints:
 #   ASTResolving      77.8%
 #   ...
-#   Average           82.8%
+#   Average           87.2%
 ```
 
 `compare.py` stops with `error: ...` and exit code 1 (no score) if the dataset folder is missing,
@@ -118,6 +119,7 @@ Run inside the `LineMapper` class (`mapping/line_mapper.py`), in this order:
 | 3 | `mapping/candidates.py` | Keep the **top-k** (`TOP_K` = 15) candidates in the new version with the smallest Hamming distance to each old line (`top_k_candidates()`, `all_candidates()`). Ties go to new lines closest to the old line's position. Blank lines all have fingerprint 0, so `LineMapper` decides whether they take part |
 | 4 | `mapping/similarity.py` | Score each candidate: `combined = CONTENT_WEIGHT × content_sim + CONTEXT_WEIGHT × context_sim` |
 | 5 | `mapping/line_mapper.py` | Accept the best candidate if `combined ≥ THRESHOLD`, otherwise the line is unmapped (`-1`). Pairs are accepted from the highest score down, so no new line is used twice. Blank leftover lines are not fuzzy-matched (they all share fingerprint 0) |
+| 6 | `mapping/join_lines.py` | Merged and split lines, among the lines **still unmatched** after step 5. *Merge*: 2 to `MAX_JOIN_LINES` consecutive old lines joined into one new line all map to it. *Split*: one old line spread over several new lines maps to the first. Joined text is compared with spaces removed, must reach `JOIN_THRESHOLD` and beat every single line of the run. Only adds matches, never changes one (see [step 6](#step-6-merged-and-split-lines)) |
 
 - **content_sim**: how similar the line itself is. Methods in `CONTENT`: `levenshtein` (default),
   `damerau_levenshtein`, `lcs`, `difflib`.
@@ -148,6 +150,11 @@ Started from the LHDiff paper (Asaduzzaman et al., ICSM 2013), then tuned on `ec
 | `CONTEXT_WINDOW` | 4 | 4 | lines above and below that make up a line's context |
 | `NGRAM_SIZE` | 2 | 2 | tokens per n-gram for `ngram` (our choice, not from LHDiff) |
 | `TOP_K` | 15 | 15 | candidates kept after SimHash |
+| `MAX_JOIN_LINES` | — | 8 | step 6: most lines joined into one; also sets the search window (2 × this). Below 2 turns step 6 off |
+| `JOIN_THRESHOLD` | — | 0.8 | step 6: minimum content similarity of joined lines |
+
+`MAX_JOIN_LINES` and `JOIN_THRESHOLD` are ours: LHDiff detects split lines but the paper gives no
+settings for it.
 
 Always import them from `config.py`; never type the numbers into the algorithm.
 After changing the algorithm, re-run `scripts/tune.py`: the best settings may move.
@@ -174,7 +181,12 @@ by kind, the score of each test, and the dataset and git commit it ran on.
 uv run python scripts/tune.py methods data/raw/eclipseTest     # → reports/tuning-methods.csv
 uv run python scripts/tune.py sizes data/raw/eclipseTest \
     --content levenshtein --context ngram --content-weight 0.6  # → reports/tuning-sizes.csv
+uv run python scripts/tune.py joins data/raw/eclipseTest       # → reports/tuning-joins.csv
 ```
+
+Passes 1 and 2 were first run before step 6 existed (scores below are from then), and re-run
+with step 6 (`JOIN_THRESHOLD` 0.55, recorded in each row): the same setting stayed the most
+stable one, so the main settings didn't change. The CSVs in `reports/` hold the re-run.
 
 1. **Methods, weights, threshold** (432 settings: 4 content × 2 context methods,
    `CONTENT_WEIGHT` 0.5–1.0, `THRESHOLD` 0.30–0.70):
@@ -191,23 +203,40 @@ uv run python scripts/tune.py sizes data/raw/eclipseTest \
 2. **Sizes** around the winner (`TOP_K` 5/10/15/25 × `CONTEXT_WINDOW` 2/4/6 × `NGRAM_SIZE` 2/3):
    `CONTEXT_WINDOW` 4 is clearly best; `NGRAM_SIZE` 2 and 3 tie. `TOP_K` 25 scores 83.2%,
    about one line more than 15, which is within noise on this dataset, so 15 stays.
+3. **Step 6** (84 settings: `JOIN_THRESHOLD` 0.40–0.95 × `MAX_JOIN_LINES` 0 (off), 2, 3, 4, 6, 8, 10):
+   - `MAX_JOIN_LINES` must be at least 6: the merges in `DoubleCache` are 6 lines long.
+     6, 8 and 10 score the same, so 8 (the middle) was chosen.
+   - `JOIN_THRESHOLD` hardly changes the score, but it changes how many joins are made on lines
+     the dataset doesn't score, which nobody can check:
+
+     | `JOIN_THRESHOLD` | Correct joins | Wrong joins | Joins on unscored lines |
+     |---|---|---|---|
+     | 0.45 | 13 | 0 | 17 |
+     | 0.55 | 12 | 0 | 4 |
+     | **0.7–0.9** | **12** | **0** | **0** |
+
+     Real merges score close to 1 once spaces are removed, so 0.8 (the middle of the safe range)
+     keeps every correct join and no speculative ones.
 
 We picked the setting with the best *neighbourhood average* (the mean of it and its neighbours one
 step away), so it isn't a lone peak. `eclipseTest` has only 298 scored lines (one line ≈ 0.3%),
 so small differences are noise.
 
-| Mistakes (of 298 lines) | LHDiff start | Tuned |
-|---|---|---|
-| Correct | 242 | **255** |
-| Deleted line, but we matched it (*spurious*) | 23 | 8 |
-| Matched to the wrong line (*change*) | 14 | 10 |
-| Line still exists, but we said deleted (*eliminate*) | 19 | 25 |
+| Mistakes (of 298 lines) | LHDiff start | Tuned | Tuned + step 6 |
+|---|---|---|---|
+| Correct | 242 | 255 | **267** |
+| Deleted line, but we matched it (*spurious*) | 23 | 8 | 8 |
+| Matched to the wrong line (*change*) | 14 | 10 | 10 |
+| Line still exists, but we said deleted (*eliminate*) | 19 | 25 | 13 |
+| Average per file (`compare.py`) | 77.3% | 82.8% | **87.2%** |
+
+All 12 lines step 6 fixed are the two merges in `DoubleCache` (0% → 100%); no other test changed.
 
 ### Comparison with published results
 
 The LHDiff paper (Table II) reports results on the Eclipse benchmark (Williams and Spacco),
 which appears to be the same benchmark as our `eclipseTest`. The paper counts correct lines over
-all lines, so our number below is 255 / 298, not the per-file average `compare.py` prints:
+all lines, so our numbers below are correct / 298, not the per-file average `compare.py` prints:
 
 | Tool | Correct |
 |---|---|
@@ -217,13 +246,42 @@ all lines, so our number below is 255 / 298, not the per-file average `compare.p
 | ldiff (best setting) | 72.4% |
 | SDiff (best setting, Java syntax tree) | 74.1% |
 | LHDiff | 82.8% |
-| **Ours, tuned** | **85.6%** |
+| Ours, tuned (steps 0–5) | 85.6% (255) |
+| **Ours, tuned + step 6** | **89.6%** (267) |
 
-Our mistakes split like LHDiff's (*change* / *spurious* / *eliminate*: theirs 22.5 / 20 / 57.5%,
-ours 23 / 19 / 58%). Not a strictly fair comparison: the paper fixed some wrong answers in the
+Before step 6 our mistakes split like LHDiff's (*change* / *spurious* / *eliminate*: theirs
+22.5 / 20 / 57.5%, ours 23 / 19 / 58%). Step 6 removed most *eliminate* mistakes, so now it's
+32 / 26 / 42% of 31. Not a strictly fair comparison: the paper fixed some wrong answers in the
 benchmark and scored 232 lines (we score 298), and we tuned on this data. Call it *comparable to
-LHDiff*; the fair number will come from our own dataset (goal 2). LHDiff also detects lines split
-into two, which we don't yet.
+LHDiff*; the fair number will come from our own dataset (goal 2).
+
+### Step 6: merged and split lines
+
+Steps 1–5 map one line to one line, so they miss a statement reformatted across several lines.
+On `eclipseTest`, 12 of the 25 *eliminate* mistakes were one case: a 6-line `System.arraycopy(`
+call written on one line in the new version, twice in `DoubleCache`. LHDiff has the same step
+("detect line split"); ours works like this (`mapping/join_lines.py`, run by `choose_pairs()`):
+
+- **Only unmatched lines take part**, so step 6 only adds matches. One exception: a merge may join
+  onto a new line already taken by the old line directly above or below the run, because that
+  line is part of the same merge (its first fragment was matched in step 5).
+- **Merge:** for each run of 2 to `MAX_JOIN_LINES` consecutive unmatched old lines (blank lines
+  skipped), join them and compare with each candidate new line. Every old line of the run maps
+  to the new line. This is the only case where a new line is used more than once.
+- **Split:** the same in reverse: join consecutive unmatched new lines and compare with one old
+  line. The old line maps to the first of them.
+- **Joined text is compared with spaces removed**, because sanitizing keeps a space where the line
+  broke: `copy(` + `table,` → `copy(table,`, which matches `copy(table, 0, size);`.
+- **Accepted** if the content similarity reaches `JOIN_THRESHOLD` and beats every single line of the
+  run on its own. Candidates are accepted best first; one that clashes with an accepted one is skipped.
+- **Where it looks:** only in the gap between where the nearest matched lines above and below went,
+  and within 2 × `MAX_JOIN_LINES` lines of where the run is expected (each neighbour's new line,
+  shifted by its distance to the run). Every correct join on `eclipseTest` was within 10 lines.
+  This keeps step 6 fast (about 1 s for the whole dataset) and stops far-away matches in heavily
+  rewritten files.
+- **Cheap pre-check:** a pair is only scored if their character counts allow reaching the threshold
+  (every content method scores at most 2 × shared characters / total length).
+- No split appears in `eclipseTest`'s scored lines, so the split half is covered by tests only.
 
 ### Notes on `LineMapper`
 
@@ -256,6 +314,7 @@ src/linemapper/
 │   └── read.py            file → list of lines
 ├── mapping/               the algorithm
 │   ├── line_mapper.py     LineMapper class (runs the steps); score_pairs() + choose_pairs()
+│   ├── join_lines.py      step 6: merged and split lines
 │   ├── sanitize.py
 │   ├── unix_diff.py
 │   ├── simhash.py
