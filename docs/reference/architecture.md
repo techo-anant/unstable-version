@@ -340,13 +340,18 @@ src/linemapper/
 
 ---
 
-## 6. Goal 3: bug-introducing commits (in progress)
+## 6. Goal 3: bug-introducing commits
 
 Find the commits that introduced bugs by following buggy lines back through history with our
 line mapping, and compare the result with the standard method (SZZ with `git blame`).
-The code lives in `src/linemapper/bug_tracking/`. The package structure, the shared data
-shapes, the settings, mining (`repo.py`, `fix_finder.py`), the baseline and the comparison are
-in place; the other modules are stubs that raise `NotImplementedError` until they are written.
+The code lives in `src/linemapper/bug_tracking/`. Every step below is in place, so
+one command finds the bug-introducing commits of a repo and a second compares them with the
+baseline:
+
+```bash
+uv run python scripts/find_bug_introducing.py <repo-url-or-path> [--limit N]   # -> reports/bugs.csv
+uv run python scripts/compare_baseline.py <repo-path>                          # -> agreement %
+```
 
 ```
 MINING         repo → commits → keyword + noise filters → fix commits
@@ -362,12 +367,12 @@ COMPARISON     ours vs baseline → agreement % + disagreements.csv
 | `models.py` | `FixCommit`, `BuggyLine`, `BugResult`: the shapes every part uses |
 | `repo.py` | `open_repo()`: local path, or clone a URL into `data/raw/`; `file_at()`: a file's lines at a commit (cached); `file_history()`: `(hash, date, path)` of the commits that changed a file, newest first, following renames (done) |
 | `fix_finder.py` | `find_fix_commits()`: keyword filter + noise filters, oldest first (done) |
-| `changed_lines.py` | `buggy_lines()`: lines a fix changed or deleted, via `LineMapper` |
-| `tracer.py` | `trace()`: walk back to the bug-introducing commit |
-| `report.py` | `write_bugs_csv()` → `reports/bugs.csv` |
+| `changed_lines.py` | `buggy_lines()`: lines a fix changed or deleted, via `LineMapper` (done) |
+| `tracer.py` | `trace()`: walk back to the bug-introducing commit (done) |
+| `report.py` | `write_bugs_csv()` → `reports/bugs.csv` (done) |
 | `baseline.py` | `blame_szz()` / `blame_all()`: git-blame SZZ on the same fixes; `write_baseline_csv()` → `reports/baseline.csv` (done) |
 | `compare_baseline.py` | `compare()`: agree / overlap / disagree / ours only / baseline only; writes `comparison.csv`, `disagreements.csv` (done) |
-| `scripts/find_bug_introducing.py` | CLI: `<repo-url-or-path>` → `reports/bugs.csv` |
+| `scripts/find_bug_introducing.py` | CLI: `<repo-url-or-path> [--limit N] [--out PATH]` → `reports/bugs.csv`, prints how many lines were traced (done) |
 | `scripts/compare_baseline.py` | CLI: `<repo-path>` (runs the baseline) or `--baseline-csv` (reuses a saved one), `--ours reports/bugs.csv` → prints counts + agreement %, writes the CSVs (done) |
 
 Shared rules:
@@ -403,6 +408,14 @@ oldest first. `file_history(repo, file, until_hash)` returns `(hash, ISO date, p
 the file's name **in that commit**, which differs from `file` before a rename. Pass it to
 `file_at()` for that commit, so tracing continues past renames (where `git blame` loses lines).
 `file_at()` returns `None` if the file doesn't exist at that commit.
+
+**The run (`scripts/find_bug_introducing.py`)** takes the fixes oldest first (`--limit N` keeps
+the first N). For each file in `fix.files` it reads the version at `parent_hash` and at the fix;
+a missing side counts as an empty file, so a file the fix added has no buggy lines and a file it
+deleted has every line buggy. Each buggy line goes to `trace()`, and `write_bugs_csv()` writes one
+row per line, in that order: UTF-8, `
+` line endings, `None` as an empty cell (an untraced line
+has an empty `introducing_hash`, which the comparison ignores).
 
 **The baseline (`baseline.py`)** uses PyDriller's `get_commits_last_modified_lines`, which looks
 only at the lines the fix deleted (a changed line counts as deleted + added), skips blank and

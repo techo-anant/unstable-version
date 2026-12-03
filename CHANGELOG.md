@@ -24,6 +24,7 @@ How to add an entry:
 - Finding the lines a bug fix deleted or edited, from a line mapping of the file before and after the fix; blank and comment lines are skipped the same way as in the git-blame baseline. (#24, #25, @dignesh1207)
 - Bug-fix commits are now found in a git repo (by keyword, skipping merges and commits that touch no code or too much code), and goal 3 can read any file at any commit and follow a file's history back through renames. (#26, @MarkeKy)
 - Each buggy line is now followed back through the file's history to the commit that introduced it, even if it was moved, re-indented or its file renamed since. (#27, @dignesh1207)
+- `scripts/find_bug_introducing.py <repo> [--limit N]` runs goal 3 end to end: finds the bug-fix commits, follows each line they changed back to the commit that introduced it, and saves one row per line to `reports/bugs.csv`, ready for `compare_baseline.py`. (@MarkeKy)
 
 ## [0.2.0] - 2026-12-01
 
