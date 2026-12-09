@@ -26,6 +26,9 @@ module-name = "linemapper"
 # ---------------------------------------------------------------
 [tool.ruff]
 line-length = 88
+# dataset/ holds exact copies of other projects' files: never lint or format them.
+extend-exclude = ["dataset"]
+force-exclude = true
 
 [tool.ruff.lint]
 select = [

@@ -6,7 +6,7 @@ Course project for **COMP-3110: Introduction to Software Engineering**.
 ## Project goals
 
 1. **Line mapping:** given two versions of a file, report which lines of the old file match which lines of the new file.
-2. **Evaluation:** contribute a new dataset with line-tracking information for at least 25 files, and evaluate the tool on both the new and the existing dataset.
+2. **Evaluation:** contribute a new dataset of at least 5 file pairs with at least 50 line mappings verified by the group, and evaluate the tool on both the new and the existing dataset.
 3. **Extension:** use the line mapping to tell bug-introducing changes apart from bug-fix changes.
 
 ## Team: Unstable Version
@@ -79,11 +79,22 @@ It writes `<out_dir>/<v1>_to_<v2>.xml` and prints its path. Each line of `<v1>` 
 It prints the % of lines mapped correctly for each file, then the average.
 Our XML output goes to `data/processed/` (change it with `--out <folder>`).
 
-If the folder is missing, has no `.xml` answer files, or a test's `.java` file or `.xml` is missing
+If the folder is missing, has no `.xml` answer files, or a test's version file or `.xml` is missing
 or broken, it prints `error: ...` naming the problem and exits with code 1 instead of a score.
 
 Note: `FontData` always prints a version 1 sanity-check warning. That comes from a typo in the
 dataset's answers (`ORIG="104" NEW="103"`), not from our code.
+
+### Evaluate on our own dataset
+
+Our dataset is committed in [dataset/](dataset/): 5 pairs of Python file versions with mappings the
+group verified by hand. See [dataset/README.md](dataset/README.md) for how it was made.
+
+```bash
+uv run python compare.py dataset
+```
+
+Version files can have any extension (`X_1.java`, `X_1.py`, ...).
 
 ## Everyday commands
 
@@ -92,6 +103,7 @@ dataset's answers (`ORIG="104" NEW="103"`), not from our code.
 | Update after `git pull` | `uv sync`                  |
 | Map lines of two files  | `uv run python lm.py <v1> <v2> <out_dir>` |
 | Evaluate on a dataset   | `uv run python compare.py data/raw/eclipseTest` |
+| Evaluate on our dataset | `uv run python compare.py dataset` |
 | Tune the settings       | `uv run python scripts/tune.py methods data/raw/eclipseTest` |
 | Run tests               | `uv run pytest`            |
 | Run any script          | `uv run python <file>.py`  |
@@ -107,6 +119,7 @@ src/          the tool's source code (package: linemapper)
 notebooks/    experiments and exploration
 tests/        tests
 data/         datasets (local only, not in git)
+dataset/      our own line-tracking dataset (committed)
 reports/      figures and results for the submission
 docs/         team guides
 scripts/      project tooling

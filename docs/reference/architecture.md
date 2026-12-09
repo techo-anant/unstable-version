@@ -7,7 +7,8 @@ Photos of the original board are in [images/](images/).
 > The settings are tuned (see [Tuning results](#tuning-results)): `compare.py data/raw/eclipseTest`
 > scores **87.2%** on average (77.3% with the LHDiff starting values, 82.8% after tuning,
 > 87.2% with step 6, which matches merged and split lines).
-> Next: our own 25-file dataset (goal 2), which gives the fair score.
+> Goal 2: our own dataset is in `dataset/` (see [section 7](#7-goal-2-our-own-dataset-dataset));
+> it gives the fair score, since nothing was tuned on it.
 
 ---
 
@@ -456,6 +457,33 @@ reformatted after the bug was introduced.
 
 ---
 
-## 7. Not covered yet
+## 7. Goal 2: our own dataset (`dataset/`)
 
-- **Dataset creation** (goal 2): on the board as a heading only. Design to come.
+Our dataset is in `dataset/`, in the same format as `eclipseTest`: `X.xml` holds the answers for
+`X_1.<ext>` → `X_2.<ext>`. It has 5 pairs of Python files from the history of
+`techo-anant/shorts-automation`, with mappings decided and checked by the group, not by a tool.
+`dataset/README.md` explains how the pairs were picked and how the mappings were made; it is
+the base for the report.
+
+```text
+dataset/sources.csv       repo, path, v1 and v2 commit, reason per pair
+   │  git show <commit>:<path>   (versions copied byte for byte)
+   ▼
+dataset/<name>_1.py, _2.py   +   dataset/sheets/<name>.csv  ← filled in by hand
+   │  XML generated from the sheets; tests/test_dataset.py checks they agree
+   ▼
+dataset/<name>.xml   →   compare.py dataset
+```
+
+- **Any extension:** `evaluation/dataset.py: version_file()` finds `X_N.<any ext>`, so
+  `compare.py` and `scripts/tune.py` read `.java` (eclipseTest) and `.py` (ours) the same way.
+  Two files for one version (e.g. `A_2.java` and `A_2.py`) is an error.
+- **Exact copies:** `dataset/*.py` are excluded from Ruff, from the pre-commit hooks and from
+  line-ending conversion (`.gitattributes`), so they stay identical to the source commits
+  (some use CRLF). `tests/test_dataset.py` checks this when the source repo is cloned.
+- **Checks (`tests/test_dataset.py`):** a sheet row fails if a line number is outside the file, `-1` isn't typed
+  `deleted` (or the other way round), a v1 line is listed twice, or two v1 lines share a v2 line
+  without both being `merged`. The tests also check the task minimums (5 pairs, 50 mappings) and
+  that every XML matches its sheet.
+- **Fair score:** we never tuned on this dataset, so `compare.py dataset` is the honest number to
+  report next to the 87.2% on `eclipseTest` (which the settings were tuned on).

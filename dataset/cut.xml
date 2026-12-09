@@ -1,0 +1,17 @@
+<?xml version='1.0' encoding='utf-8'?>
+<TEST FILE="cut.py">
+  <VERSION NUMBER="2">
+    <LOCATION ORIG="21" NEW="21" />
+    <LOCATION ORIG="61" NEW="61" />
+    <LOCATION ORIG="101" NEW="101" />
+    <LOCATION ORIG="141" NEW="141" />
+    <LOCATION ORIG="181" NEW="181" />
+    <LOCATION ORIG="231" NEW="231" />
+    <LOCATION ORIG="232" NEW="232" />
+    <LOCATION ORIG="233" NEW="233" />
+    <LOCATION ORIG="234" NEW="234" />
+    <LOCATION ORIG="238" NEW="238" />
+    <LOCATION ORIG="244" NEW="248" />
+    <LOCATION ORIG="247" NEW="255" />
+  </VERSION>
+</TEST>

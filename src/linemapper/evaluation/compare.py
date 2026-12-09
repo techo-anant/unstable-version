@@ -6,7 +6,7 @@ from pathlib import Path
 
 from linemapper.cli import run
 from linemapper.config import PROCESSED_DATA_DIR
-from linemapper.evaluation.dataset import read_xml
+from linemapper.evaluation.dataset import read_xml, version_file
 
 
 class DatasetError(Exception):
@@ -18,12 +18,27 @@ def score(expected: dict[int, set[int]], ours: dict[int, set[int]]) -> int:
     return sum(1 for orig, ok in expected.items() if ours.get(orig, set()) & ok)
 
 
+def _file_for(dataset_dir: Path, xml_path: Path, n: int, version: int) -> Path:
+    """X_<n>.<ext> for the test in xml_path, or DatasetError if missing/ambiguous."""
+    try:
+        path = version_file(dataset_dir, xml_path.stem, n)
+    except ValueError as error:
+        raise DatasetError(str(error)) from None
+    if path is None:
+        raise DatasetError(
+            f"{xml_path.name} version {version} needs {xml_path.stem}_{n}.<ext> "
+            f"(e.g. .java), which is missing from {dataset_dir}"
+        )
+    return path
+
+
 def evaluate(dataset_dir: str | Path, out_dir: str | Path, mapper=None):
     """Return {test name: % correct}, scoring versions 2 and up.
 
-    Version 1 maps a file to itself: it is only checked, not scored.
+    Version 1 maps a file to itself: it is only checked, not scored. Version
+    files are X_N with any extension (.java in eclipseTest, .py in dataset/).
     Raises DatasetError if the folder is missing or empty, an answer XML can't
-    be read, or a version's .java file is missing. It stops rather than
+    be read, or a version's file is missing or ambiguous. It stops rather than
     skipping, so a score never silently covers fewer files than expected.
     """
     dataset_dir = Path(dataset_dir)
@@ -45,14 +60,8 @@ def evaluate(dataset_dir: str | Path, out_dir: str | Path, mapper=None):
             raise DatasetError(f"{xml_path.name} can't be read: {error}") from None
         correct = total = 0
         for version, expected in versions.items():
-            v1 = dataset_dir / f"{name}_1.java"
-            v2 = dataset_dir / f"{name}_{version}.java"
-            for path in (v1, v2):
-                if not path.is_file():
-                    raise DatasetError(
-                        f"{xml_path.name} version {version} needs {path.name}, "
-                        f"which is missing from {dataset_dir}"
-                    )
+            v1 = _file_for(dataset_dir, xml_path, 1, version)
+            v2 = _file_for(dataset_dir, xml_path, version, version)
             out = run(v1, v2, out_dir, mapper)
             (ours,) = read_xml(out).values()
             hits = score(expected, ours)
@@ -69,7 +78,7 @@ def evaluate(dataset_dir: str | Path, out_dir: str | Path, mapper=None):
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Evaluate line mapping.")
-    parser.add_argument("dataset_dir", help="folder with X.xml and X_N.java files")
+    parser.add_argument("dataset_dir", help="folder with X.xml and X_N.<ext> files")
     parser.add_argument(
         "--out", default=PROCESSED_DATA_DIR, help="where to write our XML output"
     )

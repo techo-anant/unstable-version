@@ -1,0 +1,6 @@
+name,repo,path,v1_commit,v2_commit,reason
+pegasus_describe,https://github.com/techo-anant/shorts-automation,src/moments/pegasus_describe.py,5c6e0fb285c5c2c63ab1a7945b56da8f3ef99eda,107a4ad4c1ab5037285f211b1e31a45c02eed577,code wrapped in try blocks: many lines re-indented (modified) plus added error handling
+gate,https://github.com/techo-anant/shorts-automation,src/approval/gate.py,9512d902f915b87114724400a9f55761f48990cc,e802f6bfa2976869f4e03694305ecb24da439c9f,new feature (batch cut and threads): many additions plus deletions and edits
+format_probe,https://github.com/techo-anant/shorts-automation,src/ingest/format_probe.py,5c6e0fb285c5c2c63ab1a7945b56da8f3ef99eda,107a4ad4c1ab5037285f211b1e31a45c02eed577,typed exceptions replace generic ones: many small modified lines
+gemini_select,https://github.com/techo-anant/shorts-automation,src/moments/gemini_select.py,67118a685a30c96b2d3df90ef29d88a96d98fed4,5c6e0fb285c5c2c63ab1a7945b56da8f3ef99eda,refactor that drops video input: large deletion (lines with no match)
+cut,https://github.com/techo-anant/shorts-automation,src/ffmpeg/cut.py,3850ebda119a432ad00b6426507cf2755b6a9f32,c31c44126caa4e4ac4899fafb585d5dca9d09445,a real bug fix (facecam zoom size): small targeted edits
