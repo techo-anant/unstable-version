@@ -1,0 +1,20 @@
+﻿orig,text,new,type,note
+1,<?php,1,unchanged,
+6,require_once __DIR__ . '/config/db.php';,4,unchanged,
+21,    require_once __DIR__ . '/includes/header.php';,19,unchanged,
+27,"// Option groups (Size, Grind, etc.), grouped by name -- see get_product_options().",25,modified,comment reworded
+35,        // Clamp to 1-5 in case of a tampered request.,33,modified,comment reworded
+44,        // don't need AVG/COUNT over reviews on every view.,42,modified,comment reworded
+58,        header('Location: product.php?slug=' . urlencode($slug) . '#reviews');,56,unchanged,
+101,"        <input type=""hidden"" name=""product_id"" value=""<?= (int) $product['id'] ?>"">",105,modified,only the indentation changed
+105,        <?php foreach ($options as $groupName => $values): ?>,109,modified,only the indentation changed
+107,            <label><?= h($groupName) ?></label>,111,modified,only the indentation changed
+110,              <?php foreach ($values as $i => $opt): ?>,114,modified,only the indentation changed
+113,"                      data-price-modifier=""<?= h($opt['price_modifier']) ?>"">",117,modified,only the indentation changed
+116,              <?php endforeach; ?>,120,modified,only the indentation changed
+119,        <?php endforeach; ?>,123,modified,only the indentation changed
+123,"          <input type=""number"" id=""quantity"" name=""quantity"" value=""1"" min=""1"" required>",127,modified,only the indentation changed
+127,      </form>,131,modified,only the indentation changed
+141,  <?php else: ?>,146,unchanged,
+176,"<script type=""application/ld+json"">",181,unchanged,
+181,"  ""description"": <?= json_encode($product['description']) ?>,",186,unchanged,

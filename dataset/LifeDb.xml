@@ -1,0 +1,20 @@
+<?xml version='1.0' encoding='utf-8'?>
+<TEST FILE="LifeDb.js">
+  <VERSION NUMBER="2">
+    <LOCATION ORIG="2" NEW="2" />
+    <LOCATION ORIG="4" NEW="3" />
+    <LOCATION ORIG="11" NEW="-1" />
+    <LOCATION ORIG="12" NEW="10" />
+    <LOCATION ORIG="22" NEW="19" />
+    <LOCATION ORIG="32" NEW="28" />
+    <LOCATION ORIG="40" NEW="35" />
+    <LOCATION ORIG="48" NEW="42" />
+    <LOCATION ORIG="59" NEW="52" />
+    <LOCATION ORIG="61" NEW="54" />
+    <LOCATION ORIG="70" NEW="62" />
+    <LOCATION ORIG="83" NEW="-1" />
+    <LOCATION ORIG="84" NEW="83" />
+    <LOCATION ORIG="89" NEW="88" />
+    <LOCATION ORIG="92" NEW="91" />
+  </VERSION>
+</TEST>

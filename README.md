@@ -87,8 +87,9 @@ dataset's answers (`ORIG="104" NEW="103"`), not from our code.
 
 ### Evaluate on our own dataset
 
-Our dataset is committed in [dataset/](dataset/): 5 pairs of Python file versions with mappings the
-group verified by hand. See [dataset/README.md](dataset/README.md) for how it was made.
+Our dataset is committed in [dataset/](dataset/): 10 pairs of file versions (Python, JavaScript, PHP
+and HTML) with their expected line mappings.
+See [dataset/README.md](dataset/README.md) for how it was made.
 
 ```bash
 uv run python compare.py dataset

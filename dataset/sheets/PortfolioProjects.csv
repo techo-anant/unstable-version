@@ -1,0 +1,20 @@
+﻿orig,text,new,type,note
+21,"    tags: ['Next.js', 'React', 'TypeScript'],",21,unchanged,
+29,"    id: 3,",73,modified,same project entry; its id changed because projects were added above
+40,"    id: 4,",84,modified,same project entry; its id changed because projects were added above
+43,"    tags: ['Java', 'Java Swing', 'OOP', 'GridLayout'],",87,unchanged,
+45,"    live: null,",89,unchanged,
+52,"    title: 'Notepad Clone',",96,unchanged,
+55,"    github: 'https://github.com/dignesh1207',",99,modified,
+62,"    id: 6,",106,modified,same project entry; its id changed because projects were added above
+65,"    tags: ['Python', 'Flask', 'SQLite', 'SQLAlchemy'],",109,unchanged,
+66,"    github: 'https://github.com/dignesh1207',",110,modified,
+73,"    id: 7,",117,modified,same project entry; its id changed because projects were added above
+76,"    tags: ['Python', 'PyQt5', 'OpenWeatherMap API'],",120,unchanged,
+78,"    live: null,",122,unchanged,
+85,"    title: 'Tic Tac Toe',",129,unchanged,
+95,"    title: 'Work Hours Tracker',",139,unchanged,
+97,"    tags: ['JavaScript', 'HTML', 'CSS', 'LocalStorage'],",141,modified,
+99,"    live: null,",143,unchanged,
+101,"    year: '2025',",145,unchanged,
+181,      </div>,225,unchanged,

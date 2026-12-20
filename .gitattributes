@@ -8,6 +8,9 @@
 
 # Our dataset's file versions are exact copies (some use CRLF): never convert them.
 dataset/*.py -text
+dataset/*.html -text
+dataset/*.js -text
+dataset/*.php -text
 
 # Binary files: never touch line endings, never diff as text.
 *.png binary

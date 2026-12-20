@@ -1,0 +1,16 @@
+﻿orig,text,new,type,note
+2,import dotenv from 'dotenv';,2,unchanged,
+4,dotenv.config();,3,unchanged,
+11,// ─── Create All Tables ─────────────────────────────────,-1,deleted,section comment removed
+12,export async function initDB() {,10,unchanged,
+22,    CREATE TABLE IF NOT EXISTS tasks (,19,unchanged,
+32,    CREATE TABLE IF NOT EXISTS habits (,28,unchanged,
+40,    CREATE TABLE IF NOT EXISTS habit_log (,35,unchanged,
+48,    CREATE TABLE IF NOT EXISTS workouts (,42,unchanged,
+59,    CREATE TABLE IF NOT EXISTS transactions (,52,unchanged,
+61,"      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,",54,unchanged,same line appears in several tables; this is the one in transactions
+70,    CREATE TABLE IF NOT EXISTS goals (,62,unchanged,
+83,    -- Indexes for fast queries per user,-1,deleted,comment removed
+84,    CREATE INDEX IF NOT EXISTS idx_tasks_user ON tasks(user_id);,83,unchanged,
+89,    CREATE INDEX IF NOT EXISTS idx_goals_user ON goals(user_id);,88,unchanged,
+92,  console.log('✅ Database tables ready');,91,unchanged,

@@ -78,20 +78,21 @@ def test_xml_matches_its_sheet(name):
     assert read_xml(DATASET / f"{name}.xml") == {2: expected}
 
 
-def test_versions_are_exact_copies_of_the_commits():
-    repo = ROOT / "data" / "raw" / "shorts-automation"
+@pytest.mark.parametrize("source", SOURCES, ids=NAMES)
+def test_versions_are_exact_copies_of_the_commits(source):
+    repo_name = source["repo"].rsplit("/", 1)[-1]
+    repo = ROOT / "data" / "raw" / repo_name
     if not (repo / ".git").exists():
-        pytest.skip("shorts-automation not cloned into data/raw/")
-    for source in SOURCES:
-        for version in (1, 2):
-            expected = subprocess.run(
-                ["git", "show", f"{source[f'v{version}_commit']}:{source['path']}"],
-                cwd=repo,
-                capture_output=True,
-                check=True,
-            ).stdout
-            path = version_file(DATASET, source["name"], version)
-            assert path.read_bytes() == expected, path.name
+        pytest.skip(f"{repo_name} not cloned into data/raw/")
+    for version in (1, 2):
+        expected = subprocess.run(
+            ["git", "show", f"{source[f'v{version}_commit']}:{source['path']}"],
+            cwd=repo,
+            capture_output=True,
+            check=True,
+        ).stdout
+        path = version_file(DATASET, source["name"], version)
+        assert path.read_bytes() == expected, path.name
 
 
 def test_compare_runs_on_the_dataset(tmp_path):
