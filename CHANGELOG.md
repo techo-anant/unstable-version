@@ -29,6 +29,11 @@ How to add an entry:
 - `compare.py` and `scripts/tune.py` accept version files with any extension (`X_1.java`, `X_1.py`, ...), not only `.java`. (#29, @MarkeKy)
 - Five more pairs in `dataset/`, adding JavaScript, PHP and HTML files: 10 pairs and 148 mappings in total (average score 92.2%). (#31, @dignesh1207)
 
+### Fixed
+
+- `lm.py` now prints the mapping as a table (old file line, new file line, -1 for no match) before the path of the saved XML, instead of only the path. (#32, @dignesh1207)
+- `scripts/compare_baseline.py` accepts `--limit N`, so the baseline runs on the same first N bug-fix commits as `find_bug_introducing.py --limit N` and the two results can be compared fairly. (#32, @dignesh1207)
+
 ## [0.2.0] - 2026-12-01
 
 ### Added

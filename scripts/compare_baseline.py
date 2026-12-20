@@ -1,12 +1,14 @@
 """Compare our results with the git-blame baseline.
 
     uv run python scripts/compare_baseline.py <repo-path> --ours reports/bugs.csv
+    uv run python scripts/compare_baseline.py <repo-path> --limit N  # same N as ours
     uv run python scripts/compare_baseline.py --baseline-csv reports/baseline.csv
 
 With a repo path, finds the fix commits (fix_finder.find_fix_commits), runs the
 baseline on them and saves reports/baseline.csv. With --baseline-csv, reuses a
-saved baseline instead. Then prints the count of each case and the agreement %,
-and writes reports/comparison.csv and reports/disagreements.csv.
+saved baseline instead. Pass the same --limit as find_bug_introducing.py so both
+methods see exactly the same fix commits. Then prints the count of each case and
+the agreement %, and writes reports/comparison.csv and reports/disagreements.csv.
 """
 
 import argparse
@@ -37,6 +39,11 @@ def main() -> None:
     parser.add_argument(
         "--baseline-csv", help="reuse a saved baseline.csv instead of running git blame"
     )
+    parser.add_argument(
+        "--limit",
+        type=int,
+        help="only the first N fix commits (use the same N as find_bug_introducing.py)",
+    )
     parser.add_argument("--out", default=REPORTS_DIR, help="folder for the CSVs")
     args = parser.parse_args()
     if not args.repo_path and not args.baseline_csv:
@@ -47,7 +54,7 @@ def main() -> None:
     else:
         from linemapper.bug_tracking.fix_finder import find_fix_commits
 
-        fixes = find_fix_commits(args.repo_path)
+        fixes = find_fix_commits(args.repo_path)[: args.limit]
         baseline = blame_all(args.repo_path, fixes)
         print(write_baseline_csv(baseline, f"{args.out}/baseline.csv"), file=sys.stderr)
 
