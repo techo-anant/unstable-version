@@ -38,7 +38,7 @@ from pathlib import Path
 
 from linemapper import config
 from linemapper.config import PROJECT_ROOT
-from linemapper.evaluation.dataset import read_xml
+from linemapper.evaluation.dataset import read_xml, version_file
 from linemapper.mapping.line_mapper import LineMapper, choose_pairs
 from linemapper.mapping.similarity import CONTENT, CONTEXT
 from linemapper.preprocessing.read import read_lines
@@ -76,14 +76,20 @@ def load_cases(dataset_dir: Path) -> list[tuple]:
     """(test name, old lines, new lines, expected) for every version 2 and up."""
     if not dataset_dir.is_dir():
         sys.exit(f"error: dataset folder not found: {dataset_dir}")
+
+    def lines_of(name: str, version: int) -> list[str]:
+        path = version_file(dataset_dir, name, version)  # X_N.java, X_N.py, ...
+        if path is None:
+            sys.exit(f"error: {name}_{version}.<ext> is missing from {dataset_dir}")
+        return read_lines(path)
+
     cases = []
     for xml_path in sorted(dataset_dir.glob("*.xml")):
         name = xml_path.stem
-        old = read_lines(dataset_dir / f"{name}_1.java")
+        old = lines_of(name, 1)
         for version, expected in read_xml(xml_path).items():
             if version != 1:
-                new = read_lines(dataset_dir / f"{name}_{version}.java")
-                cases.append((name, old, new, expected))
+                cases.append((name, old, lines_of(name, version), expected))
     if not cases:
         sys.exit(f"error: nothing to score in {dataset_dir}")
     return cases

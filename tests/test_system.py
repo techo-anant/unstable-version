@@ -75,7 +75,22 @@ def test_evaluate_folder_without_xml_is_an_error(tmp_path):
 def test_evaluate_missing_java_file_names_it(tmp_path):
     _write_test(tmp_path)
     (tmp_path / "A_2.java").unlink()
-    with pytest.raises(DatasetError, match="A.xml version 2 needs A_2.java"):
+    with pytest.raises(DatasetError, match=r"A.xml version 2 needs A_2\.<ext>"):
+        evaluate(tmp_path, tmp_path / "out", SameNumberMapper)
+
+
+def test_evaluate_any_extension(tmp_path):
+    _write_test(tmp_path)
+    for n in (1, 2):  # same test with .py files instead of .java
+        java = tmp_path / f"A_{n}.java"
+        java.rename(java.with_suffix(".py"))
+    assert evaluate(tmp_path, tmp_path / "out", SameNumberMapper)
+
+
+def test_evaluate_two_files_for_one_version(tmp_path):
+    _write_test(tmp_path)
+    (tmp_path / "A_2.py").write_text("x\n")
+    with pytest.raises(DatasetError, match="more than one file for A version 2"):
         evaluate(tmp_path, tmp_path / "out", SameNumberMapper)
 
 

@@ -25,6 +25,8 @@ How to add an entry:
 - Bug-fix commits are now found in a git repo (by keyword, skipping merges and commits that touch no code or too much code), and goal 3 can read any file at any commit and follow a file's history back through renames. (#26, @MarkeKy)
 - Each buggy line is now followed back through the file's history to the commit that introduced it, even if it was moved, re-indented or its file renamed since. (#27, @dignesh1207)
 - `scripts/find_bug_introducing.py <repo> [--limit N]` runs goal 3 end to end: finds the bug-fix commits, follows each line they changed back to the commit that introduced it, and saves one row per line to `reports/bugs.csv`, ready for `compare_baseline.py`. (#28, @MarkeKy)
+- Our own line-tracking dataset in `dataset/`: pairs of Python file versions from a real project's history, with line mappings decided and checked by hand, scored with `compare.py dataset` (90.3%). `tests/test_dataset.py` checks the mapping rules, the task minimums, and that every XML matches its sheet. (#29, @MarkeKy)
+- `compare.py` and `scripts/tune.py` accept version files with any extension (`X_1.java`, `X_1.py`, ...), not only `.java`. (#29, @MarkeKy)
 
 ## [0.2.0] - 2026-12-01
 

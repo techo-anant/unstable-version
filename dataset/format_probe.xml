@@ -1,0 +1,17 @@
+<?xml version='1.0' encoding='utf-8'?>
+<TEST FILE="format_probe.py">
+  <VERSION NUMBER="2">
+    <LOCATION ORIG="13" NEW="13" />
+    <LOCATION ORIG="14" NEW="15" />
+    <LOCATION ORIG="21" NEW="22" />
+    <LOCATION ORIG="101" NEW="102" />
+    <LOCATION ORIG="141" NEW="142" />
+    <LOCATION ORIG="151" NEW="153" />
+    <LOCATION ORIG="152" NEW="154" />
+    <LOCATION ORIG="153" NEW="155" />
+    <LOCATION ORIG="154" NEW="156" />
+    <LOCATION ORIG="155" NEW="157" />
+    <LOCATION ORIG="156" NEW="158" />
+    <LOCATION ORIG="221" NEW="228" />
+  </VERSION>
+</TEST>
