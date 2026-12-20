@@ -28,6 +28,11 @@ How to add an entry:
 - Our own line-tracking dataset in `dataset/`: pairs of Python file versions from a real project's history, with line mappings decided and checked by hand, scored with `compare.py dataset` (90.3%). `tests/test_dataset.py` checks the mapping rules, the task minimums, and that every XML matches its sheet. (#29, @MarkeKy)
 - `compare.py` and `scripts/tune.py` accept version files with any extension (`X_1.java`, `X_1.py`, ...), not only `.java`. (#29, @MarkeKy)
 
+### Fixed
+
+- `lm.py` now prints the mapping as a table (old file line, new file line, -1 for no match) before the path of the saved XML, instead of only the path. (#32, @dignesh1207)
+- `scripts/compare_baseline.py` accepts `--limit N`, so the baseline runs on the same first N bug-fix commits as `find_bug_introducing.py --limit N` and the two results can be compared fairly. (#32, @dignesh1207)
+
 ## [0.2.0] - 2026-12-01
 
 ### Added
