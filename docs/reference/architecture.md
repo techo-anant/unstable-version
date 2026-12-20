@@ -460,8 +460,8 @@ reformatted after the bug was introduced.
 ## 7. Goal 2: our own dataset (`dataset/`)
 
 Our dataset is in `dataset/`, in the same format as `eclipseTest`: `X.xml` holds the answers for
-`X_1.<ext>` → `X_2.<ext>`. It has 5 pairs of Python files from the history of
-`techo-anant/shorts-automation`, with mappings decided and checked by the group, not by a tool.
+`X_1.<ext>` → `X_2.<ext>`. It has 10 pairs of Python, JavaScript, PHP and HTML files from
+the history of six projects by team members (listed in `dataset/sources.csv`).
 `dataset/README.md` explains how the pairs were picked and how the mappings were made; it is
 the base for the report.
 
@@ -469,18 +469,18 @@ the base for the report.
 dataset/sources.csv       repo, path, v1 and v2 commit, reason per pair
    │  git show <commit>:<path>   (versions copied byte for byte)
    ▼
-dataset/<name>_1.py, _2.py   +   dataset/sheets/<name>.csv  ← filled in by hand
+dataset/<name>_1.<ext>, _2.<ext>   +   dataset/sheets/<name>.csv  ← expected mappings
    │  XML generated from the sheets; tests/test_dataset.py checks they agree
    ▼
 dataset/<name>.xml   →   compare.py dataset
 ```
 
 - **Any extension:** `evaluation/dataset.py: version_file()` finds `X_N.<any ext>`, so
-  `compare.py` and `scripts/tune.py` read `.java` (eclipseTest) and `.py` (ours) the same way.
+  `compare.py` and `scripts/tune.py` read `.java` (eclipseTest) and `.py`, `.js`, `.php` and `.html` (ours) the same way.
   Two files for one version (e.g. `A_2.java` and `A_2.py`) is an error.
-- **Exact copies:** `dataset/*.py` are excluded from Ruff, from the pre-commit hooks and from
+- **Exact copies:** the version files in `dataset/` are excluded from Ruff, from the pre-commit hooks and from
   line-ending conversion (`.gitattributes`), so they stay identical to the source commits
-  (some use CRLF). `tests/test_dataset.py` checks this when the source repo is cloned.
+  (some use CRLF). `tests/test_dataset.py` checks this for each source repo that is cloned.
 - **Checks (`tests/test_dataset.py`):** a sheet row fails if a line number is outside the file, `-1` isn't typed
   `deleted` (or the other way round), a v1 line is listed twice, or two v1 lines share a v2 line
   without both being `merged`. The tests also check the task minimums (5 pairs, 50 mappings) and

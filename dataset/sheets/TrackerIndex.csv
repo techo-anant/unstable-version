@@ -1,0 +1,15 @@
+﻿orig,text,new,type,note
+61,        </div>,61,unchanged,
+90,"        <div class=""two-col"">",-1,deleted,two-column wrapper removed
+91,"          <div class=""panel"">",96,moved+modified,Busiest Week panel now comes after Weekly Summary; style added
+92,"            <h3 class=""panel-title"">Busiest Week</h3>",97,moved,Busiest Week panel now comes after Weekly Summary
+93,"            <p id=""busiestWeek"" class=""insight-text"">No data yet</p>",98,moved,
+94,          </div>,99,moved,
+95,"          <div class=""panel"">",90,modified,only the indentation changed
+96,"            <h3 class=""panel-title"">Weekly Summary</h3>",91,modified,only the indentation changed
+97,"            <div id=""weeklyTotals"" class=""summary-list""></div>",92,modified,only the indentation changed
+98,"            <p id=""noWeekly"" class=""empty-state"">No entries yet</p>",93,modified,only the indentation changed
+99,          </div>,94,modified,only the indentation changed
+100,        </div>,-1,deleted,closed the two-column wrapper
+101,      </section>,100,unchanged,
+141,"        <div class=""section-header"">",140,unchanged,

@@ -1,0 +1,19 @@
+<?xml version='1.0' encoding='utf-8'?>
+<TEST FILE="TrackerIndex.html">
+  <VERSION NUMBER="2">
+    <LOCATION ORIG="61" NEW="61" />
+    <LOCATION ORIG="90" NEW="-1" />
+    <LOCATION ORIG="91" NEW="96" />
+    <LOCATION ORIG="92" NEW="97" />
+    <LOCATION ORIG="93" NEW="98" />
+    <LOCATION ORIG="94" NEW="99" />
+    <LOCATION ORIG="95" NEW="90" />
+    <LOCATION ORIG="96" NEW="91" />
+    <LOCATION ORIG="97" NEW="92" />
+    <LOCATION ORIG="98" NEW="93" />
+    <LOCATION ORIG="99" NEW="94" />
+    <LOCATION ORIG="100" NEW="-1" />
+    <LOCATION ORIG="101" NEW="100" />
+    <LOCATION ORIG="141" NEW="140" />
+  </VERSION>
+</TEST>
