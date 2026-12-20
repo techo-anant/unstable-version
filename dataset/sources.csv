@@ -4,3 +4,8 @@ gate,https://github.com/techo-anant/shorts-automation,src/approval/gate.py,9512d
 format_probe,https://github.com/techo-anant/shorts-automation,src/ingest/format_probe.py,5c6e0fb285c5c2c63ab1a7945b56da8f3ef99eda,107a4ad4c1ab5037285f211b1e31a45c02eed577,typed exceptions replace generic ones: many small modified lines
 gemini_select,https://github.com/techo-anant/shorts-automation,src/moments/gemini_select.py,67118a685a30c96b2d3df90ef29d88a96d98fed4,5c6e0fb285c5c2c63ab1a7945b56da8f3ef99eda,refactor that drops video input: large deletion (lines with no match)
 cut,https://github.com/techo-anant/shorts-automation,src/ffmpeg/cut.py,3850ebda119a432ad00b6426507cf2755b6a9f32,c31c44126caa4e4ac4899fafb585d5dca9d09445,a real bug fix (facecam zoom size): small targeted edits
+ChatPipelineFix,https://github.com/dignesh1207/AI-Chatbot,app/pipeline.py,c98784e8457e79c5b102bd865fef546252a0134a,9569bcf46e28b9ae1afaf2494a688ab7d4ccb84a,several fixes in one commit: edits and additions
+BrewProduct,https://github.com/dignesh1207/BrewLeaf,product.php,b2acaec6e765cd0a867cbb7b2f5979cd337794ca,5268ce60924105a7858eaf2c64a7e3ef365d74ee,a refactor in PHP: many small edits
+LifeDb,https://github.com/dignesh1207/Lifetracker,server/db.js,315d74a51d14e1bcc2751a7068c632369e2ae72b,86194236065819950bb272b56b73d040b7ea5d17,a bug fix commit in JavaScript
+PortfolioProjects,https://github.com/dignesh1207/Portfolio-Website,src/components/Projects.js,40b7244c3838410f8b4a7abfe0b55b34b1719357,e3df76163fe65d982bfef8653006e820a5170a54,new projects and fixed links: many additions
+TrackerIndex,https://github.com/dignesh1207/work-hours-tracker,index.html,df61b0ceb04f49525dafa1ff300b75cae5a4a15d,1f354db728ccddaaff24d23c6ada54e3d650a593,dashboard sections reordered in HTML

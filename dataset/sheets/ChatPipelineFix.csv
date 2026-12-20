@@ -1,0 +1,19 @@
+﻿orig,text,new,type,note
+21,"    """"""Keep only the last MAX_HISTORY user/assistant messages (never accept 'system' from outside).""""""",21,unchanged,
+47,"    if reply is None:                                 # 2. router: fixed replies, no model",47,unchanged,
+48,"        for kind, text in ((""small_talk"", router.history_reply(question)),",48,modified,
+50,"                           (""small_talk"", router.clarify_reply(question))):",50,modified,
+51,            if text:,51,unchanged,
+52,"                reply = fixed(kind, text, prompt.DEFAULT_FOLLOW_UP)",52,modified,
+53,                break,53,unchanged,
+59,    if not rag.in_scope(chunks):                      # 4. scope check,63,modified,condition extended; its comment moved to its own line
+60,"        reply = fixed(""out_of_scope"", router.out_of_scope_reply())",64,unchanged,
+61,"        reply[""stats""] = {""prompt_tokens"": 0, ""output_tokens"": 0, ""seconds"": time.time() - start}",65,unchanged,
+75,"    # 6. keep only references to articles we really sent, and add their title and link",79,modified,
+76,    sent = {},82,modified,
+78,"        sent[prompt.article_id(c)] = {""id"": prompt.article_id(c), ""title"": c[""title""], ""url"": c.get(""source"", """")}",84,unchanged,
+79,    refs = [],87,unchanged,
+80,"    for ref_id in data.get(""references"", []):",88,unchanged,
+81,        if ref_id in sent and sent[ref_id] not in refs:,89,modified,
+88,"    if not refs and not failed and not text.endswith(""?"") and not no_info:",96,unchanged,
+89,        refs.append(sent[prompt.article_id(chunks[0])]),98,modified,best chunk is now worked out on the line above
