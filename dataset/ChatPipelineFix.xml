@@ -1,6 +1,26 @@
 <?xml version='1.0' encoding='utf-8'?>
 <TEST FILE="ChatPipelineFix.py">
-  <VERSION NUMBER="2">
+  <VERSION NUMBER="1" CHECKED="TRUE">
+    <LOCATION ORIG="21" NEW="21" />
+    <LOCATION ORIG="47" NEW="47" />
+    <LOCATION ORIG="48" NEW="48" />
+    <LOCATION ORIG="50" NEW="50" />
+    <LOCATION ORIG="51" NEW="51" />
+    <LOCATION ORIG="52" NEW="52" />
+    <LOCATION ORIG="53" NEW="53" />
+    <LOCATION ORIG="59" NEW="59" />
+    <LOCATION ORIG="60" NEW="60" />
+    <LOCATION ORIG="61" NEW="61" />
+    <LOCATION ORIG="75" NEW="75" />
+    <LOCATION ORIG="76" NEW="76" />
+    <LOCATION ORIG="78" NEW="78" />
+    <LOCATION ORIG="79" NEW="79" />
+    <LOCATION ORIG="80" NEW="80" />
+    <LOCATION ORIG="81" NEW="81" />
+    <LOCATION ORIG="88" NEW="88" />
+    <LOCATION ORIG="89" NEW="89" />
+  </VERSION>
+  <VERSION NUMBER="2" CHECKED="TRUE">
     <LOCATION ORIG="21" NEW="21" />
     <LOCATION ORIG="47" NEW="47" />
     <LOCATION ORIG="48" NEW="48" />

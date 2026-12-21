@@ -1,6 +1,23 @@
 <?xml version='1.0' encoding='utf-8'?>
 <TEST FILE="gate.py">
-  <VERSION NUMBER="2">
+  <VERSION NUMBER="1" CHECKED="TRUE">
+    <LOCATION ORIG="2" NEW="2" />
+    <LOCATION ORIG="3" NEW="3" />
+    <LOCATION ORIG="4" NEW="4" />
+    <LOCATION ORIG="39" NEW="39" />
+    <LOCATION ORIG="43" NEW="43" />
+    <LOCATION ORIG="54" NEW="54" />
+    <LOCATION ORIG="58" NEW="58" />
+    <LOCATION ORIG="60" NEW="60" />
+    <LOCATION ORIG="61" NEW="61" />
+    <LOCATION ORIG="63" NEW="63" />
+    <LOCATION ORIG="64" NEW="64" />
+    <LOCATION ORIG="79" NEW="79" />
+    <LOCATION ORIG="81" NEW="81" />
+    <LOCATION ORIG="82" NEW="82" />
+    <LOCATION ORIG="83" NEW="83" />
+  </VERSION>
+  <VERSION NUMBER="2" CHECKED="TRUE">
     <LOCATION ORIG="2" NEW="2" />
     <LOCATION ORIG="3" NEW="3" />
     <LOCATION ORIG="4" NEW="5" />

@@ -75,7 +75,8 @@ def test_sheet_follows_the_rules(name):
 @pytest.mark.parametrize("name", NAMES)
 def test_xml_matches_its_sheet(name):
     expected = {orig: {new_line} for orig, new_line, _ in sheet_rows(name)}
-    assert read_xml(DATASET / f"{name}.xml") == {2: expected}
+    itself = {orig: {orig} for orig in expected}  # version 1 is v1 against itself
+    assert read_xml(DATASET / f"{name}.xml") == {1: itself, 2: expected}
 
 
 @pytest.mark.parametrize("source", SOURCES, ids=NAMES)
