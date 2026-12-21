@@ -1,6 +1,19 @@
 <?xml version='1.0' encoding='utf-8'?>
 <TEST FILE="pegasus_describe.py">
-  <VERSION NUMBER="2">
+  <VERSION NUMBER="1" CHECKED="TRUE">
+    <LOCATION ORIG="9" NEW="9" />
+    <LOCATION ORIG="10" NEW="10" />
+    <LOCATION ORIG="11" NEW="11" />
+    <LOCATION ORIG="34" NEW="34" />
+    <LOCATION ORIG="37" NEW="37" />
+    <LOCATION ORIG="101" NEW="101" />
+    <LOCATION ORIG="107" NEW="107" />
+    <LOCATION ORIG="180" NEW="180" />
+    <LOCATION ORIG="181" NEW="181" />
+    <LOCATION ORIG="182" NEW="182" />
+    <LOCATION ORIG="221" NEW="221" />
+  </VERSION>
+  <VERSION NUMBER="2" CHECKED="TRUE">
     <LOCATION ORIG="9" NEW="9" />
     <LOCATION ORIG="10" NEW="10" />
     <LOCATION ORIG="11" NEW="11" />

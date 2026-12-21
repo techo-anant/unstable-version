@@ -1,6 +1,21 @@
 <?xml version='1.0' encoding='utf-8'?>
 <TEST FILE="gemini_select.py">
-  <VERSION NUMBER="2">
+  <VERSION NUMBER="1" CHECKED="TRUE">
+    <LOCATION ORIG="1" NEW="1" />
+    <LOCATION ORIG="2" NEW="2" />
+    <LOCATION ORIG="3" NEW="3" />
+    <LOCATION ORIG="18" NEW="18" />
+    <LOCATION ORIG="19" NEW="19" />
+    <LOCATION ORIG="33" NEW="33" />
+    <LOCATION ORIG="61" NEW="61" />
+    <LOCATION ORIG="64" NEW="64" />
+    <LOCATION ORIG="65" NEW="65" />
+    <LOCATION ORIG="143" NEW="143" />
+    <LOCATION ORIG="181" NEW="181" />
+    <LOCATION ORIG="316" NEW="316" />
+    <LOCATION ORIG="341" NEW="341" />
+  </VERSION>
+  <VERSION NUMBER="2" CHECKED="TRUE">
     <LOCATION ORIG="1" NEW="1" />
     <LOCATION ORIG="2" NEW="-1" />
     <LOCATION ORIG="3" NEW="2" />

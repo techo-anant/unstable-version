@@ -18,6 +18,13 @@ uv run python compare.py dataset
 
 Line numbers start at 1. Only the lines on the sheets are scored, like in `eclipseTest`.
 
+Each XML has two `<VERSION>` blocks with the same `ORIG` lines, like in `eclipseTest`:
+
+- `NUMBER="1"` maps v1 to itself, so `NEW` always equals `ORIG`. `compare.py` only uses it as a
+  sanity check: it warns if the tool doesn't get 100%, and leaves it out of the score.
+- `NUMBER="2"` maps v1 to v2. These are the mappings from the sheets, and the only ones scored
+  and counted in the totals below.
+
 ## How the file pairs were selected
 
 All pairs come from public projects written by team members.
@@ -89,6 +96,7 @@ any `new` value.
    control. A diff was used only to find where the changes are.
 2. The mappings follow the rules below. Our line mapper was not used to choose any `new` value.
 3. The XML files are generated from the sheets, as above.
+4. Two group members checked every mapping by hand.
 
 Some of these could reasonably go either way:
 
