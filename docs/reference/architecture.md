@@ -351,7 +351,7 @@ baseline:
 
 ```bash
 uv run python scripts/find_bug_introducing.py <repo-url-or-path> [--limit N]   # -> reports/bugs.csv
-uv run python scripts/compare_baseline.py <repo-path>                          # -> agreement %
+uv run python scripts/compare_baseline.py <repo-url-or-path> [--limit N]       # -> agreement %
 ```
 
 ```
@@ -374,7 +374,7 @@ COMPARISON     ours vs baseline → agreement % + disagreements.csv
 | `baseline.py` | `blame_szz()` / `blame_all()`: git-blame SZZ on the same fixes; `write_baseline_csv()` → `reports/baseline.csv` (done) |
 | `compare_baseline.py` | `compare()`: agree / overlap / disagree / ours only / baseline only; writes `comparison.csv`, `disagreements.csv` (done) |
 | `scripts/find_bug_introducing.py` | CLI: `<repo-url-or-path> [--limit N] [--out PATH]` → `reports/bugs.csv`, prints how many lines were traced (done) |
-| `scripts/compare_baseline.py` | CLI: `<repo-path>` (runs the baseline) or `--baseline-csv` (reuses a saved one), `--ours reports/bugs.csv` → prints counts + agreement %, writes the CSVs (done) |
+| `scripts/compare_baseline.py` | CLI: `<repo-url-or-path> [--limit N]` (runs the baseline) or `--baseline-csv` (reuses a saved one), `--ours reports/bugs.csv` → prints counts + agreement %, writes the CSVs (done) |
 
 Shared rules:
 

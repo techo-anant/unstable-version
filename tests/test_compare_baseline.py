@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pytest
 
+from linemapper import config
 from linemapper.bug_tracking.baseline import read_baseline_csv, write_baseline_csv
 from linemapper.bug_tracking.compare_baseline import (
     CASES,
@@ -167,3 +168,39 @@ def test_script_reports_missing_ours_csv(tmp_path, monkeypatch, capsys):
         )
     assert exit_info.value.code == 1
     assert capsys.readouterr().err.startswith("error:")
+
+
+@pytest.mark.parametrize("as_url", [False, True], ids=["path", "url"])
+def test_script_accepts_a_path_or_url(git_repo, tmp_path, monkeypatch, capsys, as_url):
+    monkeypatch.setattr(config, "RAW_DATA_DIR", tmp_path / "raw")
+    bug = git_repo.commit("add A", {"A.java": ["class A {", "  int x = 1;", "}"]})
+    fix = git_repo.commit("fix x", {"A.java": ["class A {", "  int x = 2;", "}"]})
+    ours = write_bugs(tmp_path / "bugs.csv", [(fix, "A.java", 2, bug)])
+    repo = Path(git_repo.path)
+    run_script(
+        monkeypatch,
+        repo.as_uri() if as_url else repo,
+        "--ours",
+        ours,
+        "--out",
+        tmp_path / "out",
+    )
+    assert "agreement       100.0%" in capsys.readouterr().out
+    assert (tmp_path / "raw").exists() == as_url  # only a URL is cloned
+
+
+def test_script_wrong_path_is_a_clear_error(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(config, "RAW_DATA_DIR", tmp_path / "raw")
+    with pytest.raises(SystemExit) as exit_info:
+        run_script(monkeypatch, tmp_path / "nope", "--out", tmp_path / "out")
+    assert exit_info.value.code == 1
+    assert "error: could not clone" in capsys.readouterr().err
+
+
+def test_script_folder_that_is_not_a_repo_is_a_clear_error(
+    tmp_path, monkeypatch, capsys
+):
+    with pytest.raises(SystemExit) as exit_info:
+        run_script(monkeypatch, tmp_path, "--out", tmp_path / "out")
+    assert exit_info.value.code == 1
+    assert "not a git repository" in capsys.readouterr().err

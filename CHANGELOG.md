@@ -34,6 +34,7 @@ How to add an entry:
 - `lm.py` now prints the mapping as a table (old file line, new file line, -1 for no match) before the path of the saved XML, instead of only the path. (#32, @dignesh1207)
 - `scripts/compare_baseline.py` accepts `--limit N`, so the baseline runs on the same first N bug-fix commits as `find_bug_introducing.py --limit N` and the two results can be compared fairly. (#32, @dignesh1207)
 - Every XML in `dataset/` now also has version 1 (the old file mapped to itself), like `eclipseTest`, so `compare.py` runs its sanity check on our dataset too. Scores don't change. (#33, @dignesh1207)
+- `scripts/compare_baseline.py` accepts a repo URL as well as a local path, like `find_bug_introducing.py`, and prints a clear error for a wrong path or URL instead of a traceback. (#34, @dignesh1207)
 
 ## [0.2.0] - 2026-12-01
 
