@@ -97,6 +97,53 @@ uv run python compare.py dataset
 
 Version files can have any extension (`X_1.java`, `X_1.py`, ...).
 
+### Find bug-introducing commits
+
+This is goal 3. It finds the bug-fix commits in a git project, then follows each line they changed
+or deleted back to the commit that introduced it. **It only looks at `.java` files**, so use a Java
+project; any other project gives 0 fix commits.
+
+1. Run our method. This clones the project into `data/raw/` (or reuses the clone if it's already
+   there) and writes `reports/bugs.csv`:
+
+   ```bash
+   uv run python scripts/find_bug_introducing.py https://github.com/apache/commons-cli --limit 10
+   ```
+
+2. Compare the result with `git blame`, using the **same project and the same `--limit`**:
+
+   ```bash
+   uv run python scripts/compare_baseline.py https://github.com/apache/commons-cli --limit 10
+   ```
+
+Both commands also take the path of a local clone instead of a URL. `--limit 10` uses only the 10
+oldest bug fixes. Leave it out of both commands to use them all, which takes much longer.
+
+For this example, step 1 finds 114 buggy lines and traces all of them, and step 2 ends with:
+
+```
+agree               26
+overlap              4
+disagree             0
+ours_only            0
+baseline_only        1
+total               31
+agreement        83.9%
+```
+
+Each count is a number of (bug fix, file) pairs: `agree` means both methods found the same commits,
+and `overlap` means they share some of them.
+
+| File in `reports/`  | What's in it                                                        |
+|---------------------|---------------------------------------------------------------------|
+| `bugs.csv`          | Our result: each buggy line and the commit that introduced it       |
+| `baseline.csv`      | The `git blame` result for the same bug fixes                       |
+| `comparison.csv`    | Both results side by side, for every pair                           |
+| `disagreements.csv` | Only the pairs that differ, with a `manual_check` column to fill in |
+
+Each run overwrites these files. To keep them, save the results elsewhere with `--out`
+(a CSV file for step 1, a folder for step 2) and pass your CSV to step 2 with `--ours`.
+
 ## Everyday commands
 
 | Task                    | Command                    |
@@ -105,6 +152,8 @@ Version files can have any extension (`X_1.java`, `X_1.py`, ...).
 | Map lines of two files  | `uv run python lm.py <v1> <v2> <out_dir>` |
 | Evaluate on a dataset   | `uv run python compare.py data/raw/eclipseTest` |
 | Evaluate on our dataset | `uv run python compare.py dataset` |
+| Find bug-introducing commits | `uv run python scripts/find_bug_introducing.py <repo> --limit 10` |
+| Compare with `git blame` | `uv run python scripts/compare_baseline.py <repo> --limit 10` |
 | Tune the settings       | `uv run python scripts/tune.py methods data/raw/eclipseTest` |
 | Run tests               | `uv run pytest`            |
 | Run any script          | `uv run python <file>.py`  |

@@ -1,10 +1,10 @@
 """Compare our results with the git-blame baseline.
 
-    uv run python scripts/compare_baseline.py <repo-path> --ours reports/bugs.csv
-    uv run python scripts/compare_baseline.py <repo-path> --limit N  # same N as ours
+    uv run python scripts/compare_baseline.py <repo-url-or-path>
+    uv run python scripts/compare_baseline.py <repo> --limit N  # same N as ours
     uv run python scripts/compare_baseline.py --baseline-csv reports/baseline.csv
 
-With a repo path, finds the fix commits (fix_finder.find_fix_commits), runs the
+With a repo URL or path, finds the fix commits (fix_finder.find_fix_commits), runs the
 baseline on them and saves reports/baseline.csv. With --baseline-csv, reuses a
 saved baseline instead. Pass the same --limit as find_bug_introducing.py so both
 methods see exactly the same fix commits. Then prints the count of each case and
@@ -12,6 +12,7 @@ the agreement %, and writes reports/comparison.csv and reports/disagreements.csv
 """
 
 import argparse
+import subprocess
 import sys
 
 from linemapper.bug_tracking.baseline import (
@@ -32,7 +33,7 @@ REPORTS_DIR = PROJECT_ROOT / "reports"
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Compare ours with git-blame SZZ.")
-    parser.add_argument("repo_path", nargs="?", help="local path of the git repo")
+    parser.add_argument("repo", nargs="?", help="git repo URL or local path")
     parser.add_argument(
         "--ours", default=REPORTS_DIR / "bugs.csv", help="our results (bugs.csv)"
     )
@@ -46,16 +47,26 @@ def main() -> None:
     )
     parser.add_argument("--out", default=REPORTS_DIR, help="folder for the CSVs")
     args = parser.parse_args()
-    if not args.repo_path and not args.baseline_csv:
-        parser.error("give a repo path, or --baseline-csv")
+    if not args.repo and not args.baseline_csv:
+        parser.error("give a repo URL or path, or --baseline-csv")
 
     if args.baseline_csv:
         baseline = read_baseline_csv(args.baseline_csv)
     else:
         from linemapper.bug_tracking.fix_finder import find_fix_commits
+        from linemapper.bug_tracking.repo import open_repo
 
-        fixes = find_fix_commits(args.repo_path)[: args.limit]
-        baseline = blame_all(args.repo_path, fixes)
+        try:
+            repo = open_repo(args.repo)
+        except ValueError as error:
+            parser.exit(1, f"error: {error}\n")
+        except subprocess.CalledProcessError as error:
+            parser.exit(
+                1, f"error: could not clone {args.repo}: {error.stderr.strip()}\n"
+            )
+
+        fixes = find_fix_commits(repo)[: args.limit]
+        baseline = blame_all(repo, fixes)
         print(write_baseline_csv(baseline, f"{args.out}/baseline.csv"), file=sys.stderr)
 
     try:
